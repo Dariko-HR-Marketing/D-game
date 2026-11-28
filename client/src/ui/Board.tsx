@@ -55,12 +55,12 @@ export const cellLabel = (circle: "small" | "big", i: number) => (circle === "sm
 export const pawnSize = (wide: boolean) => (wide ? 30 : 24);
 export const boardPad = (wide: boolean) => Math.round(pawnSize(wide) * 0.75);
 
-/** Taxta o'lchamlari: telefonda tor va baland (10 ustun), planshet/kompyuterda keng (16 ustun). */
+/** Taxta o'lchamlari: telefonda tor va baland (10 ustun), planshet/kompyuterda keng (16 ustun). `cap` (kompyuter): katak qalinligi balandlikka qarab cheklanadi, kenglik esa mustaqil — keng va past ekranda kataklar yonga cho'ziladi va joy to'ldiriladi. */
 /** `fillH` (faqat telefon): taxta uchun qolgan balandlik — yon kataklar balandligi shu joyni to'ldirib, yuqori/pastki kataklarga yaqinlashadi (nisbat tenglashadi). */
-export function boardGeometry(width: number, wide: boolean, n: number, tight = false, compact = false, roomy = false, fillH?: number) {
-  const shape = ringShape(n, wide), cols = shape.t, rows = Math.max(shape.l, shape.r);
+export function boardGeometry(width: number, wide: boolean, n: number, tight = false, compact = false, roomy = false, fillH?: number, cap?: number) {
+  const shape = ringShape(n, wide), cols = shape.t, rows = wide ? Math.max(shape.l, shape.r, 10) : Math.max(shape.l, shape.r); // kompyuter: kichik va katta aylana taxtasi bir xil balandlikda (yon kataklar kichik aylanada balandroq)
   // tight: past ekran (balandlik kam) — kataklar kichikroq (yozuvlar yashirinadi, ikonka va rang qoladi)
-  const c = wide ? Math.max(compact ? 22 : tight ? 34 : 48, Math.min(72, Math.round(width / (cols + 1.2)))) : Math.round(Math.max(36, Math.min(roomy ? 72 : 48, width * 0.128))); // roomy: tik planshet — kataklar kattaroq
+  const c = wide ? Math.max(compact ? 22 : tight ? 34 : 48, Math.min(cap ?? 72, 72, Math.round(width / (cols + 1.2)))) : Math.round(Math.max(36, Math.min(roomy ? 72 : 48, width * 0.128))); // roomy: tik planshet — kataklar kattaroq
   const baseSide = wide ? Math.max(compact ? 20 : tight ? 30 : 40, c * 0.9) : Math.max(19, c * 0.46);
   const sideH = !wide && fillH ? Math.max(baseSide, Math.min(c * 0.8, (fillH - 2 * c) / rows)) : baseSide;
   return { cols, shape, c, W: width, H: Math.round(2 * c + rows * sideH) };
@@ -80,13 +80,13 @@ const Tile = React.memo(function Tile({ i, x, y, w, h, corner, L, here, dream, s
 });
 
 /** Taxta: kvadrat halqa (soat yo'nalishida), ikonkali kataklar, o'yinchi fishkalari; markazda — kubik/navbat paneli (`children`). */
-export function Board({ room, userId, width, wide, currentId, tight, compact, roomy, fillH, viewCircle, movement, children }: { fillH?: number; userId?: string; /** viewCircle: ko'ruvchining O'Z aylanasi — taxta shu aylananiki; boshqa aylana o'yinchilari ichki halqada. */ viewCircle?: "small" | "big"; room: RoomView; width: number; wide: boolean; currentId: string | null; tight?: boolean; compact?: boolean; roomy?: boolean; movement?: Record<string, { pos: number; circle: string }>; children?: React.ReactNode }) {
+export function Board({ room, userId, width, wide, currentId, tight, compact, roomy, fillH, cap, viewCircle, movement, children }: { cap?: number; fillH?: number; userId?: string; /** viewCircle: ko'ruvchining O'Z aylanasi — taxta shu aylananiki; boshqa aylana o'yinchilari ichki halqada. */ viewCircle?: "small" | "big"; room: RoomView; width: number; wide: boolean; currentId: string | null; tight?: boolean; compact?: boolean; roomy?: boolean; movement?: Record<string, { pos: number; circle: string }>; children?: React.ReactNode }) {
   const players: any[] = room.state.players;
   const anySmall = players.some((p) => p.circle === "small");
   const circle: "small" | "big" = viewCircle ?? (anySmall ? "small" : "big"); // ko'ruvchi kimligi ma'lum bo'lmasa (kuzatuvchi) — eski qoida
   const other: "small" | "big" = circle === "small" ? "big" : "small", otherN = other === "big" ? 53 : 48, otherOffset = other === "big" ? 24 : wide ? 4 : 12;
   const n = circle === "small" ? 48 : 53;
-  const g = boardGeometry(width, wide, n, tight, compact, roomy, fillH), { W, H, c } = g;
+  const g = boardGeometry(width, wide, n, tight, compact, roomy, fillH, cap), { W, H, c } = g;
   const offset = g.shape.offset; // to'rtta daromad katagi burchaklarda (boardLayout.ringShape)
   const tiles = React.useMemo(() => ringTiles(g.shape, W, H, c), [g.shape, W, H, c]);
   const owners = circle === "big" ? bigOwners(players) : null; // katta aylana: kim qaysi biznesni (va orzuni) sotib olgan
@@ -98,6 +98,7 @@ export function Board({ room, userId, width, wide, currentId, tight, compact, ro
   const mixed = players.some((p) => p.circle === other);
   // Aralash o'yin: boshqa aylana o'yinchilari uchun ichki halqa (kichik nuqtalar); asosiy taxta — ko'ruvchining o'z aylanasi
   const inset = c + 6, iW = W - 2 * inset, iH = H - 2 * inset, ic = Math.max(8, Math.round(c * 0.28));
+  const pin = mixed ? inset + ic + 10 : c + 10; // markaz paneli: aralash o'yinda ichki halqa (boshqa aylana donalari) panel ostida qolmasin
   const innerTiles = mixed ? squareRing(otherN, Math.max(8, Math.round(iW / (ic * 1.6))), iW, iH, ic) : [];
   const hue = (p: any, k: number) => room.names?.[p.id]?.cos?.pawn ?? PLAYER_COLORS[(room.names?.[p.id]?.color ?? k) % PLAYER_COLORS.length]; // do'kon kosmetikasi: faqat rang
   const pawn = pawnSize(wide), PAD = boardPad(wide);
@@ -132,7 +133,7 @@ export function Board({ room, userId, width, wide, currentId, tight, compact, ro
           })}
         </View>
         {/* Markaz paneli (ichida tugma bor — taxta tasviridan tashqarida) */}
-        <View style={{ position: "absolute", left: c + 10, top: c + 10, width: W - 2 * c - 20, height: H - 2 * c - 20, alignItems: "center", justifyContent: "center", gap: space.sm, zIndex: 10, borderRadius: radius.md, backgroundColor: color.white, borderWidth: 1, borderColor: "#E6ECEF" }}>{children}</View>
+        <View style={{ position: "absolute", left: pin, top: pin, width: W - 2 * pin, height: H - 2 * pin, alignItems: "center", justifyContent: "center", gap: space.sm, zIndex: 10, borderRadius: radius.md, backgroundColor: color.white, borderWidth: 1, borderColor: "#E6ECEF" }}>{children}</View>
       </View>
       <Legend circle={circle} wide={wide} width={W} />
       {info && <CellSheet info={info} names={(id) => nameOf(room, id)} onClose={() => setSel(null)} />}
@@ -151,8 +152,8 @@ function Legend({ circle, wide, width }: { circle: "small" | "big"; wide?: boole
       <Text style={short ? s.chipT : s.itemT} numberOfLines={short ? 1 : undefined} aria-hidden>{short ? txt.split(/[:(]/)[0].trim() : txt}</Text></View>); };
   const owner = circle === "big" && (<View style={s.item}><View style={[s.sw, { backgroundColor: color.navy, borderColor: "#fff", borderRadius: 13 }]} aria-hidden><Text style={{ color: "#fff", fontWeight: "900", fontSize: 12 }}>1</Text></View><Text style={s.itemT}>{uz.board.ownerLegend}</Text></View>);
   if (wide) return (
-    <View style={{ marginTop: space.sm, height: 44, width, maxWidth: "100%", justifyContent: "center" }} testID="board-legend">
-      <ScrollView horizontal tabIndex={0} role="region" aria-label={uz.legend.title} showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: "center", gap: space.md, paddingHorizontal: space.sm }}>{keys.map((k) => item(k, true))}{circle === "big" && <View style={s.chip} aria-hidden><View style={[s.sw, { backgroundColor: color.navy, borderColor: "#fff", borderRadius: 13 }]}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 12 }}>1</Text></View><Text style={s.chipT} numberOfLines={1}>{uz.board.ownerLegend.split(/[:(—-]/)[0].trim()}</Text></View>}</ScrollView>
+    <View style={{ marginTop: space.sm, minHeight: 44, width, maxWidth: "100%", justifyContent: "center" }} testID="board-legend">
+      <View role="group" aria-label={uz.legend.title} style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: space.md, rowGap: 6, paddingHorizontal: space.sm }}>{keys.map((k) => item(k, true))}{circle === "big" && <View style={s.chip} aria-hidden><View style={[s.sw, { backgroundColor: color.navy, borderColor: "#fff", borderRadius: 13 }]}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 12 }}>1</Text></View><Text style={s.chipT} numberOfLines={1}>{uz.board.ownerLegend.split(/[:(—-]/)[0].trim()}</Text></View>}</View>
     </View>);
   return (
     <View style={{ marginTop: space.sm }}>

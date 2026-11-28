@@ -112,24 +112,29 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
   const card = settled ? cardRaw : null;
   const state = room.state; const cur = currentId(room); const curP = state.players.find((p: any) => p.id === cur);
   const viewCircle: "small" | "big" | undefined = mine?.circle ?? curP?.circle; // taxta va sarlavha — ko'ruvchining O'Z aylanasi (kuzatuvchida — navbat egasiniki)
-  const tri = wide && !compact && width >= 1366; // kompyuter (≥ 1366 px): uch ustun — chapda moliya va reaksiyalar, markazda taxta, o'ngda vaqt, voqealar va o'yinchilar
+  const tri = wide && !compact && width >= 1366;
+  const triWide = tri && width >= 1750; // juda keng ekran: o'yinchilar, vaqt va voqealar ustuni doim ochiq (yon oyna o'rniga) — ekranda bo'sh joy qolmaydi
+  const shellMax = tri ? (width >= 2200 ? 2300 : 1920) : 1440; // kompyuter (≥ 1366 px): uch ustun — chapda moliya va reaksiyalar, markazda taxta, o'ngda vaqt, voqealar va o'yinchilar
   const sideW = compact ? Math.max(280, Math.min(380, Math.round(width * 0.4))) : tri ? 340 : 380, rightW = 300, nCells = viewCircle === "big" ? 53 : viewCircle === "small" ? 48 : state.players.some((p: any) => p.circle === "small") ? 48 : 53;
   // Kompyuterda taxta kenglikka ham, balandlikka ham moslanadi: sarlavha, o'yinchilar qatori, izoh va pastki qator uchun joy qoldiriladi
   const pad = boardPad(wide), short = wide && !compact && height < 820, reserveH = compact ? HEADER_H + 2 * pad + 2 * space.md : tri ? HEADER_H + space.md + space.lg + WIDE_LEGEND_H + WIDE_NOTE_H + 3 * space.md + 2 * pad : HEADER_H + space.md + space.lg + WIDE_LANE_H + WIDE_LEGEND_H + WIDE_NOTE_H + (short ? WIDE_STRIP_SHORT_H : WIDE_STRIP_H) + 4 * space.md + 2 * pad;
-  const { boardWidth, tight } = useMemo(() => { // faqat oyna/aylana o'zgarganda qayta hisoblanadi (har kadrda emas)
+  const { boardWidth, tight, cap } = useMemo(() => { // faqat oyna/aylana o'zgarganda qayta hisoblanadi (har kadrda emas)
     if (compact) { // yotiq telefon: taxta balandlikka sig'adi (kataklar kichik — ikonka va rang qoladi)
       let w = Math.min(Math.max(width - sideW - 3 * space.lg - 2 * pad, 240), 940);
       while (w > 240 && boardGeometry(w, true, nCells, true, true).H > height - reserveH) w -= 10;
-      return { boardWidth: w, tight: true };
+      return { boardWidth: w, tight: true, cap: undefined as number | undefined };
     }
-    let w = wide ? Math.min(Math.max(Math.min(width, tri ? 1920 : 1440) - sideW - 64 - 2 * pad, 560), tri ? 1120 : 940) : Math.min(width - 32 - 2 * pad, tablet ? 700 : 460), t = false;
+    let w = wide ? Math.min(Math.max(Math.min(width, shellMax) - sideW - 64 - 2 * pad - (triWide ? 300 + space.lg : 0), 560), tri ? (triWide ? 1500 : 1400) : 940) : Math.min(width - 32 - 2 * pad, tablet ? 700 : 460), t = false, cp: number | undefined;
     if (tablet) while (w > 440 && boardGeometry(w, false, nCells, false, false, true).H > height - TABLET_RESERVE) w -= 10; // tik planshet: taxta balandlikka ham sig'sin (sarlavha, statistika, o'yinchilar, tugma va menyu uchun joy qoladi)
     if (wide) {
-      while (w > 560 && boardGeometry(w, true, nCells).H > height - reserveH) w -= 20;
-      if (boardGeometry(w, true, nCells).H > height - reserveH) { t = true; while (w > 480 && boardGeometry(w, true, nCells, true).H > height - reserveH) w -= 20; }
+      // Kompyuter: katak qalinligi (cap) balandlikka qarab tanlanadi, kenglik esa mavjud joyga qarab qoladi (kataklar yonga cho'ziladi: nisbat ≤ 1,8) — keng va past ekranda bo'sh joy qolmaydi
+      const avail = height - reserveH, cols = 17, wMax = w; // cols=17 (katta aylana): ikkala aylana taxtasi bir xil kenglikda
+      let k = 72; while (k > 48 && boardGeometry(wMax, true, nCells, false, false, false, undefined, k).H > avail) k -= 2;
+      if (boardGeometry(wMax, true, nCells, false, false, false, undefined, k).H > avail) { t = true; k = 72; while (k > 34 && boardGeometry(wMax, true, nCells, true, false, false, undefined, k).H > avail) k -= 2; }
+      cp = k; w = Math.max(480, Math.min(wMax, Math.round(2 * k + (cols - 2) * k * 1.8)));
     }
-    return { boardWidth: w, tight: t };
-  }, [wide, compact, tablet, tri, width, height, nCells, pad, reserveH, sideW]);
+    return { boardWidth: w, tight: t, cap: cp };
+  }, [wide, compact, tablet, tri, triWide, shellMax, width, height, nCells, pad, reserveH, sideW]);
   const sheetOpen = !wide && !!card && mineTurn;
   const [sheetMin, setSheetMin] = useState(false); useEffect(() => { setSheetMin(false); }, [card?.id]); // telefonda qaror varag'ini yig'ib, blankni va maydonni ko'rish mumkin (qaror vaqti ketaveradi)
   const sheetShown = sheetOpen && !sheetMin;
@@ -298,12 +303,12 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
   if (wide) return (
     <View style={{ height, overflow: "hidden" as any }}>
       <MarketOfferLayer room={room} userId={userId} onAct={onAct} /><MomentLayer moments={mom.shown} dismiss={mom.dismiss} onHeight={setMomH} offset={wide ? 0 : Math.min(fx.chips.length, 5) * 54} /><DiceModal room={room} userId={userId} prompt={rollPrompt} />{(state.recaps?.length ?? 0) > 0 && <LaterOverlay><RecapLayer room={room} userId={userId} onAck={(id) => onAct({ type: "ack_restart", id })} onBreak={() => onBreak?.()} onLeave={onLeave} /></LaterOverlay>}{auctionOpen && <LaterOverlay><AuctionLayer room={room} userId={userId} onAct={onAct as any} /></LaterOverlay>}{chatNode}<CardToast room={room} userId={userId} hold={!settled} offset={momH} /><GambleToast room={room} userId={userId} hold={!settled} offset={momH} />
-      <FxLayer chips={fx.chips} reduced={fx.reduced} style={{ top: HEADER_H + 6, left: Math.max(0, (width - 1440) / 2) + space.lg, width: sideW - space.sm }} /><BirthLayer room={room} userId={userId} />
+      <FxLayer chips={fx.chips} reduced={fx.reduced} style={{ top: HEADER_H + 6, left: Math.max(0, (width - shellMax) / 2) + space.lg, width: sideW - space.sm }} /><BirthLayer room={room} userId={userId} />
       {room.mode === "tutorial" && !state.winner && <OnboardingPlan />}{portfolioOpen && <PortfolioDetail room={room} userId={userId} onClose={() => setPortfolioOpen(false)} />}
       {sheetView && <LaterOverlay><SheetDetail room={room} userId={userId} onClose={() => setSheetView(false)} /></LaterOverlay>}
       {historyOpen && http && <LaterOverlay><HistoryDetail http={http} code={room.code} onClose={() => setHistoryOpen(false)} /></LaterOverlay>}{liveOpen && http && <LaterOverlay><LiveAnalytics http={http} code={room.code} tick={(state.logN ?? 0) + (state.round ?? 0)} onClose={() => setLiveOpen(false)} /></LaterOverlay>}
       {header}{reqLayers}
-      <View style={[s.shell, tri && { maxWidth: 1920 }]}>
+      <View style={[s.shell, tri && { maxWidth: shellMax }]}>
         {card && mineTurn && mine && !deckPick && !sheetMin ? (
           <View style={{ width: sideW, flexGrow: 0, flexShrink: 0, paddingBottom: space.lg, gap: space.sm }}>
             <Pressable accessibilityRole="button" accessibilityLabel={uz.deck.minimize} onPress={() => setSheetMin(true)} style={s.minBtn} testID="decision-minimize"><Text style={s.grabT}>{uz.deck.minimize} ▼</Text></Pressable>
@@ -316,7 +321,7 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
         <ScrollView tabIndex={0} role="region" aria-label={uz.hud.tabs.field} style={{ flex: 1, minWidth: 0 }} contentContainerStyle={s.mainScroll}>
           {banners}
           {!tri && !compact && <View style={{ width: boardWidth, flexDirection: "row", gap: space.md, alignItems: "center" }}><View style={{ flexShrink: 0 }}><PlayersLane room={room} userId={userId} wide /></View>{!timeInSide && <View style={{ flex: 1, minWidth: 0 }}><TimePanel room={room} userId={userId} settled={settled} /></View>}</View>}
-          <Board room={room} userId={userId} width={boardWidth} wide tight={tight} compact={compact} viewCircle={viewCircle} movement={mv.shown} currentId={cur}>{centre}</Board>
+          <Board room={room} userId={userId} width={boardWidth} wide tight={tight} compact={compact} cap={cap} viewCircle={viewCircle} movement={mv.shown} currentId={cur}>{centre}</Board>
           {!compact && state.players.some((q: any) => q.circle !== state.players[0].circle) && <Text style={s.caption}>{uz.hud.ownCircleNote}</Text>}
           {tri && mine && (
             <View style={{ width: boardWidth, gap: space.md }} testID="dock">
@@ -330,10 +335,11 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
             {!short && <View style={{ flex: 1 }}>{eventsCard(3)}</View>}
           </View>}
         </ScrollView>
+        {triWide && rightCol}
       </View>
-      {tri && !drawerOpen && <Pressable accessibilityRole="button" aria-haspopup="dialog" aria-expanded={false} accessibilityLabel={newLog > 0 ? `${uz.hud.drawer.open}. ${uz.hud.drawer.news.replace("{n}", String(newLog))}` : uz.hud.drawer.open} onPress={() => setDrawerOpen(true)} testID="players-drawer-open" style={s.edge}>
+      {tri && !triWide && !drawerOpen && <Pressable accessibilityRole="button" aria-haspopup="dialog" aria-expanded={false} accessibilityLabel={newLog > 0 ? `${uz.hud.drawer.open}. ${uz.hud.drawer.news.replace("{n}", String(newLog))}` : uz.hud.drawer.open} onPress={() => setDrawerOpen(true)} testID="players-drawer-open" style={s.edge}>
         <Text style={s.edgeT} aria-hidden>‹</Text>{newLog > 0 && <View style={[s.chatBadge, { top: 6, right: 4 }]} aria-hidden><Text style={s.chatBadgeT}>{newLog > 9 ? "9+" : newLog}</Text></View>}</Pressable>}
-      {tri && drawerOpen && (<>
+      {tri && !triWide && drawerOpen && (<>
         <Pressable accessibilityRole="button" accessibilityLabel={uz.hud.drawer.close} onPress={() => setDrawerOpen(false)} testID="players-drawer-backdrop" style={{ position: "absolute", left: 0, right: 0, top: HEADER_H, bottom: 0, backgroundColor: "rgba(8,38,62,0.28)" }} />
         <SlideIn reduced={fx.reduced} style={s.drawer} testID="players-drawer" label={uz.hud.drawer.title}>
           <View style={s.drawerHead}><Text style={s.drawerT} aria-level={2} accessibilityRole="header">{uz.hud.drawer.title}</Text>
