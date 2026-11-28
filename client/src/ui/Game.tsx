@@ -15,7 +15,6 @@ import { animationMs, useReducedMotion } from "../motion";
 import { Button } from "./Button";
 import { Banner, Card, Pill, SectionTitle } from "./kit";
 import { Board, boardGeometry, boardPad } from "./Board";
-import { ringShape } from "../boardLayout";
 import { PlayersLane } from "./PlayersLane";
 import { PlayerList } from "./PlayerList";
 import { FxLayer } from "./FxLayer";
@@ -127,7 +126,7 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
     if (tablet) while (w > 440 && boardGeometry(w, false, nCells, false, false, true).H > height - TABLET_RESERVE) w -= 10; // tik planshet: taxta balandlikka ham sig'sin (sarlavha, statistika, o'yinchilar, tugma va menyu uchun joy qoladi)
     if (wide) {
       // Kompyuter: katak qalinligi (cap) balandlikka qarab tanlanadi, kenglik esa mavjud joyga qarab qoladi (kataklar yonga cho'ziladi: nisbat ≤ 1,8) — keng va past ekranda bo'sh joy qolmaydi
-      const avail = height - reserveH, cols = ringShape(nCells, true).t, wMax = w;
+      const avail = height - reserveH, cols = 17, wMax = w; // cols=17 (katta aylana): ikkala aylana taxtasi bir xil kenglikda
       let k = 72; while (k > 48 && boardGeometry(wMax, true, nCells, false, false, false, undefined, k).H > avail) k -= 2;
       if (boardGeometry(wMax, true, nCells, false, false, false, undefined, k).H > avail) { t = true; k = 72; while (k > 34 && boardGeometry(wMax, true, nCells, true, false, false, undefined, k).H > avail) k -= 2; }
       cp = k; w = Math.max(480, Math.min(wMax, Math.round(2 * k + (cols - 2) * k * 1.8)));

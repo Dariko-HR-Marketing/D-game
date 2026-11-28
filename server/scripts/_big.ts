@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 import { autoProfiles, joinByCode, pickDream } from "./_seed";
 import { buildApp } from "../src/app";
 // Katta aylana taxtasi ko'rigi: har xil ekran o'lchamida (aralash: bitta kichik, bitta katta aylana o'yinchisi). `OUT=papka`.
+// SMALL=1: ikkala o'yinchi kichik aylanada (kichik taxta ko'rigi)
 const WEB = process.env.WEB ?? "http://localhost:8081", OUT = process.env.OUT ?? "/tmp/big"; process.env.CORS_ORIGINS = WEB; mkdirSync(OUT, { recursive: true });
 const x = buildApp(); await x.app.listen({ port: 3000, host: "127.0.0.1" });
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM ?? (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined), args: ["--no-sandbox"] }); autoProfiles(x, b);
@@ -15,7 +16,7 @@ for (const [tag, w, h] of [["w1889", 1889, 842], ["w1440", 1440, 900], ["w1366",
   await a.getByRole("button", { name: "O'yinni boshlash" }).click(); await a.waitForSelector("text=Orzuingizni tanlang"); await pickDream(a); await c.waitForSelector("text=Orzuingizni tanlang"); await pickDream(c);
   await a.waitForSelector("text=Naqd", { timeout: 60000 }); await onboard(a); await c.waitForSelector("text=Naqd", { timeout: 60000 });
   const room = x.rooms.rooms.get(code)!; const st = room.state as any;
-  st.players[0].circle = "big"; st.players[0].pos = 7; st.players[1].circle = "small"; st.players[1].pos = 5; (x.rooms as any).emit(room);
+  if (!process.env.SMALL) { st.players[0].circle = "big"; st.players[0].pos = 7; st.players[1].circle = "small"; st.players[1].pos = 5; } else { st.players[0].pos = 9; st.players[1].pos = 21; } (x.rooms as any).emit(room);
   await a.waitForTimeout(900); await a.screenshot({ path: `${OUT}/${tag}.png` });
   await c.close(); await a.close();
 }

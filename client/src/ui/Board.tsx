@@ -58,7 +58,7 @@ export const boardPad = (wide: boolean) => Math.round(pawnSize(wide) * 0.75);
 /** Taxta o'lchamlari: telefonda tor va baland (10 ustun), planshet/kompyuterda keng (16 ustun). `cap` (kompyuter): katak qalinligi balandlikka qarab cheklanadi, kenglik esa mustaqil — keng va past ekranda kataklar yonga cho'ziladi va joy to'ldiriladi. */
 /** `fillH` (faqat telefon): taxta uchun qolgan balandlik — yon kataklar balandligi shu joyni to'ldirib, yuqori/pastki kataklarga yaqinlashadi (nisbat tenglashadi). */
 export function boardGeometry(width: number, wide: boolean, n: number, tight = false, compact = false, roomy = false, fillH?: number, cap?: number) {
-  const shape = ringShape(n, wide), cols = shape.t, rows = Math.max(shape.l, shape.r);
+  const shape = ringShape(n, wide), cols = shape.t, rows = wide ? Math.max(shape.l, shape.r, 10) : Math.max(shape.l, shape.r); // kompyuter: kichik va katta aylana taxtasi bir xil balandlikda (yon kataklar kichik aylanada balandroq)
   // tight: past ekran (balandlik kam) — kataklar kichikroq (yozuvlar yashirinadi, ikonka va rang qoladi)
   const c = wide ? Math.max(compact ? 22 : tight ? 34 : 48, Math.min(cap ?? 72, 72, Math.round(width / (cols + 1.2)))) : Math.round(Math.max(36, Math.min(roomy ? 72 : 48, width * 0.128))); // roomy: tik planshet — kataklar kattaroq
   const baseSide = wide ? Math.max(compact ? 20 : tight ? 30 : 40, c * 0.9) : Math.max(19, c * 0.46);
