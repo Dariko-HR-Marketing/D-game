@@ -15,6 +15,7 @@ import { animationMs, useReducedMotion } from "../motion";
 import { Button } from "./Button";
 import { Banner, Card, Pill, SectionTitle } from "./kit";
 import { Board, boardGeometry, boardPad } from "./Board";
+import { ringShape } from "../boardLayout";
 import { PlayersLane } from "./PlayersLane";
 import { PlayerList } from "./PlayerList";
 import { FxLayer } from "./FxLayer";
@@ -116,19 +117,22 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
   const sideW = compact ? Math.max(280, Math.min(380, Math.round(width * 0.4))) : tri ? 340 : 380, rightW = 300, nCells = viewCircle === "big" ? 53 : viewCircle === "small" ? 48 : state.players.some((p: any) => p.circle === "small") ? 48 : 53;
   // Kompyuterda taxta kenglikka ham, balandlikka ham moslanadi: sarlavha, o'yinchilar qatori, izoh va pastki qator uchun joy qoldiriladi
   const pad = boardPad(wide), short = wide && !compact && height < 820, reserveH = compact ? HEADER_H + 2 * pad + 2 * space.md : tri ? HEADER_H + space.md + space.lg + WIDE_LEGEND_H + WIDE_NOTE_H + 3 * space.md + 2 * pad : HEADER_H + space.md + space.lg + WIDE_LANE_H + WIDE_LEGEND_H + WIDE_NOTE_H + (short ? WIDE_STRIP_SHORT_H : WIDE_STRIP_H) + 4 * space.md + 2 * pad;
-  const { boardWidth, tight } = useMemo(() => { // faqat oyna/aylana o'zgarganda qayta hisoblanadi (har kadrda emas)
+  const { boardWidth, tight, cap } = useMemo(() => { // faqat oyna/aylana o'zgarganda qayta hisoblanadi (har kadrda emas)
     if (compact) { // yotiq telefon: taxta balandlikka sig'adi (kataklar kichik — ikonka va rang qoladi)
       let w = Math.min(Math.max(width - sideW - 3 * space.lg - 2 * pad, 240), 940);
       while (w > 240 && boardGeometry(w, true, nCells, true, true).H > height - reserveH) w -= 10;
-      return { boardWidth: w, tight: true };
+      return { boardWidth: w, tight: true, cap: undefined as number | undefined };
     }
-    let w = wide ? Math.min(Math.max(Math.min(width, tri ? 1920 : 1440) - sideW - 64 - 2 * pad, 560), tri ? 1120 : 940) : Math.min(width - 32 - 2 * pad, tablet ? 700 : 460), t = false;
+    let w = wide ? Math.min(Math.max(Math.min(width, tri ? 1920 : 1440) - sideW - 64 - 2 * pad, 560), tri ? 1120 : 940) : Math.min(width - 32 - 2 * pad, tablet ? 700 : 460), t = false, cp: number | undefined;
     if (tablet) while (w > 440 && boardGeometry(w, false, nCells, false, false, true).H > height - TABLET_RESERVE) w -= 10; // tik planshet: taxta balandlikka ham sig'sin (sarlavha, statistika, o'yinchilar, tugma va menyu uchun joy qoladi)
     if (wide) {
-      while (w > 560 && boardGeometry(w, true, nCells).H > height - reserveH) w -= 20;
-      if (boardGeometry(w, true, nCells).H > height - reserveH) { t = true; while (w > 480 && boardGeometry(w, true, nCells, true).H > height - reserveH) w -= 20; }
+      // Kompyuter: katak qalinligi (cap) balandlikka qarab tanlanadi, kenglik esa mavjud joyga qarab qoladi (kataklar yonga cho'ziladi: nisbat ≤ 1,8) — keng va past ekranda bo'sh joy qolmaydi
+      const avail = height - reserveH, cols = ringShape(nCells, true).t, wMax = w;
+      let k = 72; while (k > 48 && boardGeometry(wMax, true, nCells, false, false, false, undefined, k).H > avail) k -= 2;
+      if (boardGeometry(wMax, true, nCells, false, false, false, undefined, k).H > avail) { t = true; k = 72; while (k > 34 && boardGeometry(wMax, true, nCells, true, false, false, undefined, k).H > avail) k -= 2; }
+      cp = k; w = Math.max(480, Math.min(wMax, Math.round(2 * k + (cols - 2) * k * 1.8)));
     }
-    return { boardWidth: w, tight: t };
+    return { boardWidth: w, tight: t, cap: cp };
   }, [wide, compact, tablet, tri, width, height, nCells, pad, reserveH, sideW]);
   const sheetOpen = !wide && !!card && mineTurn;
   const [sheetMin, setSheetMin] = useState(false); useEffect(() => { setSheetMin(false); }, [card?.id]); // telefonda qaror varag'ini yig'ib, blankni va maydonni ko'rish mumkin (qaror vaqti ketaveradi)
@@ -316,7 +320,7 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
         <ScrollView tabIndex={0} role="region" aria-label={uz.hud.tabs.field} style={{ flex: 1, minWidth: 0 }} contentContainerStyle={s.mainScroll}>
           {banners}
           {!tri && !compact && <View style={{ width: boardWidth, flexDirection: "row", gap: space.md, alignItems: "center" }}><View style={{ flexShrink: 0 }}><PlayersLane room={room} userId={userId} wide /></View>{!timeInSide && <View style={{ flex: 1, minWidth: 0 }}><TimePanel room={room} userId={userId} settled={settled} /></View>}</View>}
-          <Board room={room} userId={userId} width={boardWidth} wide tight={tight} compact={compact} viewCircle={viewCircle} movement={mv.shown} currentId={cur}>{centre}</Board>
+          <Board room={room} userId={userId} width={boardWidth} wide tight={tight} compact={compact} cap={cap} viewCircle={viewCircle} movement={mv.shown} currentId={cur}>{centre}</Board>
           {!compact && state.players.some((q: any) => q.circle !== state.players[0].circle) && <Text style={s.caption}>{uz.hud.ownCircleNote}</Text>}
           {tri && mine && (
             <View style={{ width: boardWidth, gap: space.md }} testID="dock">
