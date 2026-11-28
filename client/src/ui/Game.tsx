@@ -123,7 +123,7 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
       while (w > 240 && boardGeometry(w, true, nCells, true, true).H > height - reserveH) w -= 10;
       return { boardWidth: w, tight: true, cap: undefined as number | undefined };
     }
-    let w = wide ? Math.min(Math.max(Math.min(width, tri ? 1920 : 1440) - sideW - 64 - 2 * pad, 560), tri ? 1120 : 940) : Math.min(width - 32 - 2 * pad, tablet ? 700 : 460), t = false, cp: number | undefined;
+    let w = wide ? Math.min(Math.max(Math.min(width, tri ? 2560 : 1440) - sideW - 64 - 2 * pad, 560), tri ? (width >= 2200 ? 1600 : 1120) : 940) : Math.min(width - 32 - 2 * pad, tablet ? 700 : 460), t = false, cp: number | undefined;
     if (tablet) while (w > 440 && boardGeometry(w, false, nCells, false, false, true).H > height - TABLET_RESERVE) w -= 10; // tik planshet: taxta balandlikka ham sig'sin (sarlavha, statistika, o'yinchilar, tugma va menyu uchun joy qoladi)
     if (wide) {
       // Kompyuter: katak qalinligi (cap) balandlikka qarab tanlanadi, kenglik esa mavjud joyga qarab qoladi (kataklar yonga cho'ziladi: nisbat ≤ 1,8) — keng va past ekranda bo'sh joy qolmaydi

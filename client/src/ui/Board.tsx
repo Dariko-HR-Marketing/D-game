@@ -152,8 +152,8 @@ function Legend({ circle, wide, width }: { circle: "small" | "big"; wide?: boole
       <Text style={short ? s.chipT : s.itemT} numberOfLines={short ? 1 : undefined} aria-hidden>{short ? txt.split(/[:(]/)[0].trim() : txt}</Text></View>); };
   const owner = circle === "big" && (<View style={s.item}><View style={[s.sw, { backgroundColor: color.navy, borderColor: "#fff", borderRadius: 13 }]} aria-hidden><Text style={{ color: "#fff", fontWeight: "900", fontSize: 12 }}>1</Text></View><Text style={s.itemT}>{uz.board.ownerLegend}</Text></View>);
   if (wide) return (
-    <View style={{ marginTop: space.sm, height: 44, width, maxWidth: "100%", justifyContent: "center" }} testID="board-legend">
-      <ScrollView horizontal tabIndex={0} role="region" aria-label={uz.legend.title} showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: "center", gap: space.md, paddingHorizontal: space.sm }}>{keys.map((k) => item(k, true))}{circle === "big" && <View style={s.chip} aria-hidden><View style={[s.sw, { backgroundColor: color.navy, borderColor: "#fff", borderRadius: 13 }]}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 12 }}>1</Text></View><Text style={s.chipT} numberOfLines={1}>{uz.board.ownerLegend.split(/[:(—-]/)[0].trim()}</Text></View>}</ScrollView>
+    <View style={{ marginTop: space.sm, minHeight: 44, width, maxWidth: "100%", justifyContent: "center" }} testID="board-legend">
+      <View role="group" aria-label={uz.legend.title} style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: space.md, rowGap: 6, paddingHorizontal: space.sm }}>{keys.map((k) => item(k, true))}{circle === "big" && <View style={s.chip} aria-hidden><View style={[s.sw, { backgroundColor: color.navy, borderColor: "#fff", borderRadius: 13 }]}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 12 }}>1</Text></View><Text style={s.chipT} numberOfLines={1}>{uz.board.ownerLegend.split(/[:(—-]/)[0].trim()}</Text></View>}</View>
     </View>);
   return (
     <View style={{ marginTop: space.sm }}>
