@@ -66,8 +66,8 @@ export function Landing({ onStart }: { onStart: () => void }) {
 
 /** Vizual: surat (bo'lsa) yoki brend gradienti; ustida Karta → Qaror → Natija zanjiri va «Kichik aylanadan chiqish» paneli (animatsiyali). */
 export function Visual({ width, compact }: { width: number; compact?: boolean }) {
-  const h = Math.round(width * (compact ? 0.8 : 0.82));
   const [photo, setPhoto] = useState(Platform.OS === "web");
+  const h = Math.round(width * (photo ? 698 / 946 : compact ? 0.8 : 0.82)); // surat bor: namuna suratining o'zi (ichida kartalari bor), ustiga qo'shimcha panel qo'yilmaydi
   const [still, setStill] = useState(false); const [step, setStep] = useState(0);
   const cash = useRef(new Animated.Value(0)).current, passive = useRef(new Animated.Value(0)).current;
   useEffect(() => { let on = true; AccessibilityInfo.isReduceMotionEnabled().then((v) => { if (on) setStill(!!v); }).catch(() => {}); return () => { on = false; }; }, []);
@@ -86,6 +86,7 @@ export function Visual({ width, compact }: { width: number; compact?: boolean })
       {photo && Platform.OS === "web" && <Image source={{ uri: "/art/hero.jpg" }} resizeMode="cover" style={StyleSheet.absoluteFill as any} onError={() => setPhoto(false)} />}
       {!photo && <View style={s.ring1} aria-hidden />}{!photo && <View style={s.ring2} aria-hidden />}
       {!photo && <View style={{ position: "absolute", right: width * 0.1, top: h * 0.2, opacity: 0.16 }} aria-hidden><Logo variant="mark" tone="dark" height={Math.round(width * 0.46)} label={false} /></View>}
+      {!photo && <>
       {/* Vaziyat belgisi */}
       <View style={[s.glass, s.sit, { left: pad, top: pad }, glass]} aria-hidden><View style={s.sitIco}><Icon name="dice" size={compact ? 15 : 18} color="#fff" /></View><View><Text style={s.sitT}>{L.sitTitle}</Text><Text style={s.sitS}>{L.sitText}</Text></View></View>
       {/* Karta → Qaror → Natija */}
@@ -101,6 +102,7 @@ export function Visual({ width, compact }: { width: number; compact?: boolean })
         </View>
         {!compact && <View style={s.chart}><Text style={s.panelH}>{L.cashflowTitle} <Text style={s.sample}>({L.sample})</Text></Text>{Platform.OS === "web" && <Image source={{ uri: "/art/cashflow.svg" }} style={{ width: "100%", height: 74 }} resizeMode="contain" accessibilityLabel={L.cashflowAlt} />}</View>}
       </View>
+      </>}
     </View>);
 }
 
