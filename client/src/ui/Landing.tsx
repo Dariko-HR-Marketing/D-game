@@ -17,7 +17,8 @@ export function Landing({ onStart }: { onStart: () => void }) {
   const { width, height } = useWindowDimensions();
   const wide = width >= 900, short = height < 640;
   const [ok, setOk] = useState(true);
-  const imgH = wide ? Math.max(300, Math.min(height - 250, 700, (width * 0.56 * 698) / 946)) : Math.round(Math.min(width, 560) * (698 / 946));
+  const maxW = width >= 1700 ? 1600 : 1280, cw = Math.min(width, maxW) - 2 * space.lg, k = cw < 1100 ? 0.5 : 0.56, h1s = Math.round(Math.max(44, Math.min(76, cw * 0.047)));
+  const imgH = wide ? Math.max(300, Math.min(height - 250, 900, (cw * k * 698) / 946)) : Math.round(Math.min(width, 560) * (698 / 946));
   const imgW = Math.round((imgH * 946) / 698);
   const fade: any = Platform.OS === "web" ? { WebkitMaskImage: "linear-gradient(to right, transparent 0%, #000 12%)", maskImage: "linear-gradient(to right, transparent 0%, #000 12%)" } : {};
   const fadeM: any = Platform.OS === "web" ? { WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 22%)", maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%)" } : {};
@@ -31,8 +32,8 @@ export function Landing({ onStart }: { onStart: () => void }) {
     </View>);
   const copy = (
     <View style={[s.copy, wide && { width: "44%" }]}>
-      <Text style={[s.h1, wide && { fontSize: width >= 1300 ? 60 : 48, lineHeight: width >= 1300 ? 66 : 54 }, !wide && { fontSize: 34, lineHeight: 40 }]} aria-level={1} accessibilityRole="header">{L.heroH1}</Text>
-      <Text style={[s.lead, !wide && { fontSize: font.md, lineHeight: 24 }]}>{L.heroLead}</Text>
+      <Text style={[s.h1, wide && { fontSize: h1s, lineHeight: Math.round(h1s * 1.1) }, !wide && { fontSize: 34, lineHeight: 40 }]} aria-level={1} accessibilityRole="header">{L.heroH1}</Text>
+      <Text style={[s.lead, wide && { fontSize: Math.round(h1s * 0.37), lineHeight: Math.round(h1s * 0.53), maxWidth: Math.round(h1s * 8) }, !wide && { fontSize: font.md, lineHeight: 24 }]}>{L.heroLead}</Text>
       <View style={s.ctaRow}>
         <Pressable onPress={onStart} accessibilityRole="button" style={s.cta} testID="landing-start"><Text style={s.ctaT}>{L.heroStart}</Text><Text style={s.ctaT}>→</Text></Pressable>
         <Pressable onPress={onStart} accessibilityRole="link" style={s.how}><Text style={s.howT}>{L.how}</Text></Pressable>
@@ -51,7 +52,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
     </ScrollView>);
   return (
     <View style={s.root} testID="landing">
-      <View style={s.inner}>
+      <View style={[s.inner, { maxWidth: maxW }]}>
         {nav}
         <View style={s.hero}>
           {Photo && <View style={{ position: "absolute", right: 0, top: 0, bottom: 0, justifyContent: "center" }} aria-hidden>{Photo}</View>}
