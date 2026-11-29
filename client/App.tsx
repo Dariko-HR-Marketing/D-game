@@ -13,6 +13,7 @@ import { Game } from "./src/ui/Game";
 const ProfileScreen = lazyNamed(() => import("./src/ui/ProfileScreen"), "ProfileScreen");
 import { NameGate } from "./src/ui/NameGate";
 import { SubscribeGate } from "./src/ui/SubscribeGate";
+import { InstallBanner } from "./src/ui/InstallBanner";
 import { clearSignupOffer, hasSignupOffer } from "./src/offerSignup";
 import type { ConsentInfo } from "./src/net/http";
 const Result = lazyNamed(() => import("./src/ui/Result"), "Result");
@@ -171,6 +172,7 @@ function Game_({ session, onLogout }: { session: Sess; onLogout: () => void }) {
         : room.state.winner ? <TutorialDoneMark tutorial={room.mode === "tutorial"}><Result http={http} code={room.code} onHome={() => conn.leave()} /></TutorialDoneMark>
         : <Game http={http} room={room} userId={userId} onAct={(a) => conn.act(a)} onLeave={() => conn.leave()} onResume={() => conn.resumePlay()} onBreak={() => conn.breakPlay()} chat={st.chat} onChat={(m) => conn.sendChat(m)} voice={voice} onRules={() => setRulesOpen(true)} error={st.error} status={st.status} calcFb={st.calcFb} />}
       </Later></View>
+      {!room && screen === "home" && <InstallBanner />}
       <Tour id={tourId} defer={(!!room?.state && (tourId === "game-small" || tourId === "game-big") && isMyTurn(room, userId))} onRules={() => setRulesOpen(true)} />
     </SafeAreaView>
   );

@@ -24,6 +24,7 @@ import { CountText } from "./CountText";
 import { PortfolioCard, PortfolioDetail } from "./Portfolio";
 import { MomentLayer } from "./MomentLayer";
 import { useMoments } from "../useMoments";
+import { useWakeLock } from "../useWakeLock";
 import type { Http } from "../net/http";
 import { LedgerPad, type CalcFeedback } from "./Ledger";
 import { useFx } from "../useFx";
@@ -152,6 +153,7 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
   const manualCalc = room.calc?.mode === "manual"; const due = manualCalc && !!room.calc!.due.includes(userId); // hisob yangilanmaguncha kubik tashlab bo'lmaydi
   const recapOpen = (state.recaps?.length ?? 0) > 0; // bankrot tahlili ochiq: o'yin to'xtagan
   const auctionOpen = !!state.auction; // garov auksioni ochiq: o'yin to'xtab turadi
+  useWakeLock(!state.winner); // telefon ekrani o'yin davomida o'chmasin
   const canRoll = mineTurn && !cardRaw && settled && !state.winner && !due && !recapOpen && !auctionOpen;
   // Kubik oynasi: o'z navbatingizda «Kubikni tashlash» oynaning eng oldida (modal); «keyinroq» bosilsa shu tashlash imkoniyati uchun yopiladi, sahifadagi tugma qoladi
   const [rollModalOn, setRollModalOn] = useState(getRollModalPref); const [waitRoll, setWaitRoll] = useState(false); const [laterAt, setLaterAt] = useState<number | null>(null); const oppN = state.lastRoll?.n ?? 0;
