@@ -17,12 +17,12 @@ let last = ""; const sms: SmsSender = { async send(_p, t) { last = /(\d{6})/.exe
 const x = buildApp({ authSecret: "s".repeat(40), otp: new OtpService({ secret: "s".repeat(40), sms }) }); await x.app.listen({ port: 3000, host: "127.0.0.1" });
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM ?? (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined), args: ["--no-sandbox"] });
 for (const [tag, w, h] of [["n", 390, 844], ["d", 1440, 900]] as [string, number, number][]) {
-  { // ommaviy bosh sahifa: ko'rinadi, "O'yinni boshlash" kirish ekraniga olib boradi, gorizontal aylanish yo'q, axe
+  { // ommaviy bosh sahifa: ko'rinadi, "Sinab ko'rish" kirish ekraniga olib boradi, gorizontal aylanish yo'q, axe
     const c0 = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" }); const lp = await c0.newPage(); await lp.goto(WEB);
-    await lp.getByRole("button", { name: "O'yinni boshlash" }).first().waitFor({ timeout: 15000 }); await lp.screenshot({ path: `${OUT}/${tag}-landing.png`, fullPage: true }); await scan(lp, `bosh sahifa ${tag}`);
+    await lp.getByRole("button", { name: "Sinab ko'rish" }).first().waitFor({ timeout: 15000 }); await lp.screenshot({ path: `${OUT}/${tag}-landing.png`, fullPage: true }); await scan(lp, `bosh sahifa ${tag}`);
     { const sh = await lp.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight })); if (sh.sh > sh.ih + 1) { total++; console.log(`SIG'MAYDI bosh sahifa ${tag}: ${sh.sh} > ${sh.ih} (bitta ekran bo'lishi shart)`); } }
     { const ov = await lp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (ov > 1) { total++; console.log(`GORIZONTAL AYLANISH bosh sahifa ${tag}: ${ov}`); } }
-    await lp.getByRole("button", { name: "O'yinni boshlash" }).first().click(); await lp.getByLabel("Telefon yoki Email").waitFor({ timeout: 8000 }); await c0.close();
+    await lp.getByRole("button", { name: "Sinab ko'rish" }).first().click(); await lp.getByLabel("Telefon yoki Email").waitFor({ timeout: 8000 }); await c0.close();
   }
   const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" }); await ctx.addInitScript(() => { localStorage.setItem("tajriba24-tours-off", "1"); localStorage.setItem("tajriba24-tutorial-done", "1"); }); const p = await ctx.newPage(); await p.goto(WEB + "/?kirish=1");
   await p.getByLabel("Telefon yoki Email").waitFor({ timeout: 15000 }); await p.screenshot({ path: `${OUT}/${tag}-login-1.png` }); await scan(p, `kirish ${tag}`);

@@ -46,6 +46,7 @@ export const Message = z.discriminatedUnion("type", [
   z.object({ type: z.literal("join"), code: z.string().length(6).regex(/^[A-Za-z0-9]+$/) }).strict(),
   z.object({ type: z.literal("start"), events: z.boolean().optional() }).strict(), // events: «Kutilmagan hodisa!» (K katagi) yoqilganmi — xona egasi tanlaydi
   z.object({ type: z.literal("lobbies"), on: z.boolean() }).strict(), // jonli «Ochiq o'yinlar» ro'yxatiga obuna/obunadan chiqish
+  z.object({ type: z.literal("ping") }).strict(), // mijoz nazorati: har ~10 s ping, server «pong» qaytaradi — jim uzilgan (yarim ochiq) ulanish aniqlanadi
   z.object({ type: z.literal("stay") }).strict(), // «Davom etasizmi?» — ha (xona egasi)
   z.object({ type: z.literal("leave") }).strict(),
   z.object({ type: z.literal("chat"), text: z.string().min(1).max(1000).optional(), phrase: int(0, 99).optional() }).strict(), // yoki erkin matn, yoki tayyor ibora (ikkalasi birga — serverda rad etiladi)

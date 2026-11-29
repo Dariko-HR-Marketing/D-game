@@ -168,7 +168,7 @@ export const uz = {
     exitTitle: "Kichik aylanadan chiqish", exitCash: "Naqd ≥ 1 000 000", exitFlow: "Passiv daromad ≥ 25 000", exitCashN: "Naqd ≥", exitFlowN: "Passiv daromad ≥", exitDebt: "Qarz yo'q", exitPartner: "Sheriklik yopilgan",
     before: "Oldin", after: "Keyin",
   },
-  conn: { lost: "Aloqa uzildi. Qayta ulanmoqda…", restored: "Aloqa tiklandi" },
+  conn: { lost: "Aloqa uzildi. Qayta ulanmoqda…", restored: "Aloqa tiklandi", retry: "Qayta ulanish", reload: "Sahifani yangilash", pullHint: "Yangilash uchun pastga torting", pullGo: "Qo'yib yuboring: yangilanadi", refreshing: "Yangilanmoqda…", refresh: "Yangilash" },
   ledger: {
     cash: "Naqd", passive: "Passiv daromad", flow: "Oylik pul oqimi", now: "Hozir", newWord: "yangi", minus: "minus", attempt: "urinish",
     gateTitle: "Hisobingiz o'zgardi — yangilang", gateHint: "Yangi qiymatlarni o'zingiz hisoblab kiriting. Shundan keyin kubik tashlash ochiladi. Ma'lumot: chapdagi «Moliyaviy holat».", gateSubmit: "Tasdiqlash",
@@ -353,6 +353,9 @@ export const uz = {
   },
   lesson: { title: "Saboq kartasi", badge: "O'quv o'yini yakunlandi", heading: "Zo'r boshlanish, {name}!", lead: "Siz birinchi o'yiningizda pul oqimini mashq qildingiz. Mana shu o'yindan chiqqan shaxsiy saboqlar — ularni haqiqiy hayotga olib chiqing.", cash: "Yakuniy naqd", passive: "Passiv daromad", decisions: "Qabul qilingan qarorlar", empty: "Bu o'yinda saboq chiqarish uchun ma'lumot yetarli emas. Yana bir o'yin o'ynab ko'ring.", start: "Haqiqiy o'yinni boshlash", save: "Saboq kartasini saqlash", saved: "Saqlandi" },
   landing: {
+    nav: ["Platforma", "Kimlar uchun", "Qanday ishlaydi"], heroH1: "Biznes qarorlarini tajribada sinang", heroLead: "Resurslarni taqsimlash va tavakkalni amaliy vaziyatlarda baholang.", heroStart: "Sinab ko'rish", how: "Qanday ishlaydi",
+    heroAlt: "Ikki hamkasb planshetda biznes vaziyatini ko'rib chiqmoqda: qaror variantlari va talab dinamikasi grafigi",
+    audiences: [["Biznes egalari", "Strategik va operatsion qarorlarni tajribada sinab ko'ring."], ["Boshqaruvchilar", "Resurslarni samarali taqsimlash bo'yicha variantlarni solishtiring."], ["Shaxsiy moliya", "Daromad va xarajatlaringizni turli vaziyatlarda rejalashtirib ko'ring."]] as [string, string][],
     signIn: "Kirish", badge: "Moliyaviy savodxonlik o'yini", start: "O'yinni boshlash",
     h1a: "Xatoni o'yinda qiling,", h1b: "tajribani hayotga olib chiqing.",
     lead: "Pul oqimini boshqarish va passiv daromad yaratishni o'ynab o'rganing: stol o'yinining onlayn versiyasi, qalam va qo'lda hisobsiz.",

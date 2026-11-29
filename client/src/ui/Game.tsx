@@ -270,6 +270,7 @@ export function Game({ http, room, userId, onAct, onLeave, onResume, onBreak, ch
       ...(http ? [{ key: "history", icon: "clock", label: uz.history.title, onPress: () => setHistoryOpen(true), tid: "history-open" }] : []),
       ...(reqs.length > 0 ? [{ key: "req", icon: "bell", label: uz.req.bellN.replace("{n}", String(reqs.length)), onPress: reqModal.show, tid: "requests-open", badge: reqs.length }] : []),
       ...(voice && vs && vs.status === "on" && vs.hasMic ? [{ key: "mic", icon: vs.muted ? "micOff" : "mic", label: vs.muted ? uz.voice.headerOff : uz.voice.headerOn, onPress: () => voice.setMuted(!vs.muted), tid: "voice-header-mic" }] : []),
+      { key: "refresh", icon: "timer", label: uz.conn.refresh, onPress: () => (globalThis as any).location?.reload?.(), tid: "refresh-page" },
       { key: "sound", icon: snd.muted ? "mute" : "volume", label: snd.muted ? uz.sound.on : uz.sound.off, onPress: snd.toggle, tid: "sound-toggle" },
       { key: "help", icon: "help", label: uz.onboarding.help, onPress: replayTour, tid: "tour-help" },
     ]} />}
