@@ -3,9 +3,9 @@ import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
 import { color } from "../theme";
 import { backdropKind } from "../backdropKind";
 
-/** Ilova foni: matoviy (xiralashtirilgan, rangsizlantirilgan, sahifa rangi bilan 87 % aralashtirilgan) rasm — butun ekranni egallaydi, lekin o'yin elementlariga xalaqit bermaydi.
- *  Matoviylik rasmlarning o'ziga pishirilgan: eng qorong'i pikselda ham asosiy matn (#4A5B6C) kontrasti ≥ 4.7 (WCAG AA ≥ 4.5).
- *  Adaptiv: tik ekran (telefon, tik planshet) — `backdrop.jpg` (720×1280, butun portret); keng ekran (kompyuter, yotiq planshet/telefon) — `backdrop-wide.jpg` (1280×800, yuz markazida kesilgan), shunda rasm cho'zilib yoki «maydalashib» ketmaydi.
+/** Ilova foni (2026-11-29, buyurtmachi rasmi asosida): moliyaviy savodxonlik, biznes va iqtisod mavzusidagi yumshoq illyustratsiya (kumush bankasi va ko'chat, kitob, kalkulyator, uy va o'sish grafigi, shahar) — pastki burchaklarda; o'rtasi bo'sh, o'yin elementlariga xalaqit bermaydi. Rasm matoviy: umumiy yumshatish + har piksel uchun kontrast kafolati (pastda).
+ *  Matoviylik rasmlarning o'ziga pishirilgan: eng qorong'i pikselda ham asosiy matn (#4A5B6C) kontrasti ≥ 4.78 (WCAG AA ≥ 4.5); rasm pastga tekislanadi, shunda illyustratsiyalar kesilmaydi.
+ *  Adaptiv: tik ekran (telefon, tik planshet) — `backdrop.jpg` (720×1280); keng ekran (kompyuter, yotiq planshet/telefon) — `backdrop-wide.jpg` (1672×941), shunda rasm cho'zilib yoki «maydalashib» ketmaydi.
  *  Faqat ko'rsatilayotgan rasm yuklanadi. Veb'da «yuqori kontrast» (prefers-contrast: more) yoqilgan bo'lsa rasm ko'rsatilmaydi. Bosilmaydi va ekran o'qish dasturiga ko'rinmaydi. */
 const PORTRAIT = require("../../assets/backdrop.jpg"), WIDE = require("../../assets/backdrop-wide.jpg");
 
@@ -23,7 +23,7 @@ export function AppBackdrop() {
   const { width, height } = useWindowDimensions(), off = useHighContrast(), kind = backdropKind(width, height);
   return (
     <View style={s.fill} pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants" testID="app-backdrop" data-kind={kind}>
-      {!off && <Image source={kind === "wide" ? WIDE : PORTRAIT} resizeMode="cover" style={[s.fill, { width: "100%", height: "100%", objectPosition: kind === "wide" ? "50% 50%" : "50% 22%" } as any]} accessible={false} />}
+      {!off && <Image source={kind === "wide" ? WIDE : PORTRAIT} resizeMode="cover" style={[s.fill, { width: "100%", height: "100%", objectPosition: "50% 100%" } as any]} accessible={false} />}
     </View>
   );
 }
