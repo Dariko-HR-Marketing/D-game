@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, useWindowDimensions, Animated, Easing, Image, AccessibilityInfo, Platform } from "react-native";
+import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions, Animated, Easing, Image, AccessibilityInfo, Platform } from "react-native";
 import { Logo } from "./Logo";
 import { Button } from "./Button";
 import { Icon, type IconName } from "./Icon";
@@ -11,38 +11,54 @@ const L = uz.landing;
 const nb = (t: string) => t.replace(/ /g, " ");
 const glass: any = Platform.OS === "web" ? { backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)" } : {};
 
-/** Ommaviy bosh sahifa (veb, kirmagan mehmonlar uchun): BITTA ekran, aylantirishsiz. Premium, minimalistik: chapda va'da va tugma,
- *  o'ngda vizual (suratga joy `public/art/hero.jpg`; surat bo'lmasa brend gradienti) va ustida o'yin mantig'ini ko'rsatadigan shisha kartalar:
- *  Karta → Qaror → Natija va «Kichik aylanadan chiqish» (naqd 1 000 000 va passiv 25 000: SPEC 5.4). Animatsiya «harakatni kamaytirish»da to'xtaydi. */
+/** Ommaviy bosh sahifa (veb, kirmagan mehmonlar uchun), buyurtmachi namunasi bo'yicha (2026-11-29): tepada logotip, havolalar va «Kirish»; chapda katta sarlavha, izoh, «Sinab ko'rish» tugmasi; o'ngda surat (`public/art/hero.jpg`, chap cheti fonga singadi);
+ *  pastda uch auditoriya (biznes egalari, boshqaruvchilar, shaxsiy moliya). Keng ekranda bitta ekran; telefonda aylantiriladi. Hamma havola va tugma kirishga olib boradi (alohida sahifalar hali yo'q: OPEN_QUESTIONS 262). */
 export function Landing({ onStart }: { onStart: () => void }) {
   const { width, height } = useWindowDimensions();
-  const wide = width >= 900 && height >= 520, tall = height >= 720, tiny = height < 560;
-  const artW = wide ? Math.round(Math.min(width * 0.44, (height - 190) / 0.82, 640)) : Math.round(Math.min(width - 40, (height * (tall ? 0.36 : 0.3)) / 0.8, 460));
-  const showArt = artW >= 220 && !(tiny && !wide);
+  const wide = width >= 900, short = height < 640;
+  const [ok, setOk] = useState(true);
+  const imgH = wide ? Math.max(300, Math.min(height - 250, 700, (width * 0.56 * 698) / 946)) : Math.round(Math.min(width, 560) * (698 / 946));
+  const imgW = Math.round((imgH * 946) / 698);
+  const fade: any = Platform.OS === "web" ? { WebkitMaskImage: "linear-gradient(to right, transparent 0%, #000 12%)", maskImage: "linear-gradient(to right, transparent 0%, #000 12%)" } : {};
+  const fadeM: any = Platform.OS === "web" ? { WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 22%)", maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%)" } : {};
+  const Photo = ok && Platform.OS === "web" ? <Image source={{ uri: "/art/hero.jpg" }} resizeMode="cover" style={[{ width: imgW, height: imgH }, wide ? fade : fadeM] as any} onError={() => setOk(false)} accessibilityLabel={L.heroAlt} /> : null;
+  const nav = (
+    <View style={s.nav}>
+      <Logo height={wide ? 46 : 38} />
+      <View style={{ flex: 1 }} />
+      {wide && L.nav.map((t) => <Pressable key={t} onPress={onStart} accessibilityRole="link" style={s.navLink}><Text style={s.navT}>{t}</Text></Pressable>)}
+      <Pressable onPress={onStart} accessibilityRole="button" style={s.signIn} testID="landing-signin"><Text style={s.signInT}>{L.signIn}</Text></Pressable>
+    </View>);
+  const copy = (
+    <View style={[s.copy, wide && { width: "44%" }]}>
+      <Text style={[s.h1, wide && { fontSize: width >= 1300 ? 60 : 48, lineHeight: width >= 1300 ? 66 : 54 }, !wide && { fontSize: 34, lineHeight: 40 }]} aria-level={1} accessibilityRole="header">{L.heroH1}</Text>
+      <Text style={[s.lead, !wide && { fontSize: font.md, lineHeight: 24 }]}>{L.heroLead}</Text>
+      <View style={s.ctaRow}>
+        <Pressable onPress={onStart} accessibilityRole="button" style={s.cta} testID="landing-start"><Text style={s.ctaT}>{L.heroStart}</Text><Text style={s.ctaT}>→</Text></Pressable>
+        <Pressable onPress={onStart} accessibilityRole="link" style={s.how}><Text style={s.howT}>{L.how}</Text></Pressable>
+      </View>
+    </View>);
+  const feats = (
+    <View style={[s.feats, !wide && { flexDirection: "column" }]} role="list">{L.audiences.map(([t, d], i) => (
+      <View key={t} style={[s.feat, wide && i > 0 && s.featSep, !wide && i > 0 && s.featSepH]} role="listitem">
+        <View style={s.featIco} aria-hidden><Icon name={(["bank", "people", "banknote"] as IconName[])[i]} size={30} color={GREEN_TEXT} /></View>
+        <View style={{ flex: 1 }}><Text style={s.featT}>{t}</Text><Text style={s.featD}>{d}</Text></View>
+      </View>))}</View>);
+  if (!wide) return (
+    <ScrollView style={s.root} contentContainerStyle={s.mobile} testID="landing">
+      {nav}{copy}<View style={{ alignItems: "center", marginTop: space.md }}>{Photo}</View>{feats}
+      <Text style={s.foot}>{L.footer}</Text>
+    </ScrollView>);
   return (
     <View style={s.root} testID="landing">
-      <View style={[s.blob, { backgroundColor: "#DDF3E8", width: 520, height: 520, right: -180, top: -200 }]} aria-hidden />
-      <View style={[s.blob, { backgroundColor: "#FBEFD0", width: 380, height: 380, left: -160, bottom: -170 }]} aria-hidden />
-      <View style={[s.inner, wide && { paddingHorizontal: space.xxl }]}>
-        <View style={s.nav}>
-          <View style={s.brand}><Logo height={tiny ? 40 : 46} /></View>
-          <View style={{ flex: 1 }} />
-          <View style={{ minWidth: 112 }}><Button label={L.signIn} kind="ghost" onPress={onStart} /></View>
+      <View style={s.inner}>
+        {nav}
+        <View style={s.hero}>
+          {Photo && <View style={{ position: "absolute", right: 0, top: 0, bottom: 0, justifyContent: "center" }} aria-hidden>{Photo}</View>}
+          <View style={{ flex: 1, justifyContent: "center" }}>{copy}</View>
         </View>
-        <View style={[s.main, wide && { flexDirection: "row", gap: space.xxxl }]}>
-          {!wide && showArt && <Visual width={artW} compact />}
-          <View style={[s.copy, wide && { flex: 1, alignItems: "flex-start" }]}>
-            {(wide || tall) && <Text style={[s.eyebrow, !wide && { textAlign: "center" }]}>{L.badge}</Text>}
-            <Text style={[s.h1, wide && { fontSize: 52, lineHeight: 58, textAlign: "left", letterSpacing: -0.8 }, !wide && !tall && { fontSize: 26, lineHeight: 32 }]} aria-level={1} accessibilityRole="header">{L.h1a} <Text style={s.h1g}>{L.h1b}</Text></Text>
-            {(wide || tall) && <Text style={[s.lead, wide && { textAlign: "left", fontSize: font.lg, lineHeight: 27 }]}>{L.lead}</Text>}
-            <View style={[s.cta, wide && { width: 300 }]}><Button label={`${L.start}  →`} onPress={onStart} /></View>
-            {!wide && <View style={s.chips} role="list">{L.chips.map((t) => <View key={t} style={s.chip} role="listitem"><Text style={s.chipT}>{t}</Text></View>)}</View>}
-          </View>
-          {wide && showArt && <Visual width={artW} />}
-        </View>
-        {wide && height >= 700 && <View style={s.feats} role="list">{L.feats.map(([t, d], i) => (
-          <View key={t} style={[s.feat, i > 0 && s.featSep]} role="listitem"><View style={s.featIco} aria-hidden><Icon name={(["people", "star", "lock"] as IconName[])[i]} size={22} color={GREEN_TEXT} /></View><View style={{ flex: 1 }}><Text style={s.featT}>{t}</Text><Text style={s.featD}>{d}</Text></View></View>))}</View>}
-        {height >= 600 && <Text style={s.foot}>{L.footer}</Text>}
+        {!short && feats}
+        {height >= 760 && <Text style={s.foot}>{L.footer}</Text>}
       </View>
     </View>);
 }
@@ -88,19 +104,27 @@ export function Visual({ width, compact }: { width: number; compact?: boolean })
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#FBFAF7", overflow: "hidden" }, blob: { position: "absolute", borderRadius: 999, opacity: 0.85 },
+  mobile: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.md, maxWidth: 620, width: "100%", alignSelf: "center" },
+  navLink: { paddingHorizontal: space.lg, paddingVertical: 10 }, navT: { color: color.navy, fontSize: font.lg, fontWeight: "500" },
+  signIn: { marginLeft: space.md, paddingHorizontal: 30, paddingVertical: 11, borderRadius: 10, borderWidth: 2, borderColor: GREEN_TEXT, backgroundColor: "rgba(255,255,255,0.6)" }, signInT: { color: GREEN_TEXT, fontWeight: "800", fontSize: font.md },
+  hero: { flex: 1, flexDirection: "row", minHeight: 300 },
+  h1: { color: "#07162B", fontSize: 60, lineHeight: 66, fontWeight: "800", letterSpacing: -1.2 },
+  ctaRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.xl, marginTop: space.sm },
+  cta: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 36, paddingVertical: 16, borderRadius: 10, backgroundColor: color.green }, ctaT: { color: "#fff", fontWeight: "800", fontSize: font.lg },
+  how: { paddingVertical: 6, borderBottomWidth: 2, borderBottomColor: GREEN_TEXT }, howT: { color: color.navy, fontWeight: "600", fontSize: font.lg },
+  featSepH: { borderTopWidth: 1, borderTopColor: "#E6E2D8" },
+  root: { flex: 1, backgroundColor: "#FCF8F4" }, blob: { position: "absolute", borderRadius: 999, opacity: 0.85 },
   inner: { flex: 1, width: "100%", maxWidth: 1280, alignSelf: "center", paddingHorizontal: space.lg, paddingVertical: space.md },
   nav: { flexDirection: "row", alignItems: "center" }, brand: { flexDirection: "row", alignItems: "center", gap: space.sm },
   main: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.lg },
-  copy: { alignItems: "center", gap: space.md, maxWidth: 600 },
+  copy: { alignItems: "flex-start", gap: space.lg },
   eyebrow: { color: GREEN_TEXT, fontWeight: "800", fontSize: font.sm, letterSpacing: 1.4, textTransform: "uppercase" },
-  h1: { color: color.navy, fontSize: 30, lineHeight: 36, fontWeight: "800", textAlign: "center" }, h1g: { color: GREEN_TEXT, fontWeight: "800" },
-  lead: { color: color.text2, fontSize: font.md, lineHeight: 22, textAlign: "center", maxWidth: 560 },
-  cta: { width: "100%", maxWidth: 340, marginTop: space.xs }, chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, justifyContent: "center" },
+  lead: { color: "#4A5568", fontSize: 22, lineHeight: 32, maxWidth: 470 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, justifyContent: "center" },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: "rgba(255,255,255,0.85)", borderWidth: 1, borderColor: color.line }, chipT: { color: color.navy, fontWeight: "700", fontSize: font.sm },
-  feats: { flexDirection: "row", paddingVertical: space.md, borderTopWidth: 1, borderTopColor: "#E6E2D8" },
+  feats: { flexDirection: "row", paddingVertical: space.lg, borderTopWidth: 1, borderTopColor: "#E6E2D8" },
   feat: { flex: 1, flexDirection: "row", gap: space.md, alignItems: "center", paddingHorizontal: space.lg }, featSep: { borderLeftWidth: 1, borderLeftColor: "#E6E2D8" },
-  featIco: { width: 46, height: 46, borderRadius: 14, backgroundColor: "#E4F4EC", alignItems: "center", justifyContent: "center" }, featT: { color: color.navy, fontSize: font.lg, fontWeight: "800" }, featD: { color: color.text2, fontSize: font.sm, lineHeight: 19 },
+  featIco: { width: 56, height: 56, borderRadius: 14, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" }, featT: { color: color.navy, fontSize: font.lg, fontWeight: "800" }, featD: { color: color.text2, fontSize: font.sm, lineHeight: 19 },
   foot: { color: color.text2, fontSize: 12, textAlign: "center", paddingTop: space.xs },
   vis: { borderRadius: 32, overflow: "hidden", backgroundColor: "#0B3A2B", ...(Platform.OS === "web" ? ({ boxShadow: "0 30px 60px -24px rgba(8,38,62,0.45)" } as any) : {}) },
   visBg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, ...(Platform.OS === "web" ? ({ backgroundImage: "linear-gradient(135deg,#0B3A2B 0%,#08263E 62%,#0E5A41 100%)" } as any) : { backgroundColor: "#08263E" }) },
