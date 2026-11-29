@@ -133,6 +133,7 @@ export class Commerce {
     return c.items[it.id] ?? null;
   }
   catalog(uid: string) {
+    this.grantExistingTrial(uid);
     const c = this.config(), e = this.ent(uid), plus = this.isPlus(uid), prem = this.isPremium(uid), paid = plus || prem;
     return {
       plus: { active: plus, until: plus ? e.plusUntil : null, plan: plus ? e.plusPlan ?? null : null, cancelled: !!e.plusCancelled, monthly: this.priceOf("plus:monthly", uid) ?? null, yearly: this.priceOf("plus:yearly", uid) ?? null, claimedThisMonth: e.claimedMonth === ym(this.now()),
@@ -281,13 +282,15 @@ export class Commerce {
   trialDays = (() => { const n = Number(process.env.TRIAL_DAYS ?? 7); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 7; })();
   inTrial(uid: string) { const t = this.ents.get(uid)?.trialUntil; return !!t && t > this.now(); }
   /** Profil birinchi marta yaratilganda bir marta chaqiriladi; mavjud o'yinchilarga ta'sir qilmaydi. */
+  /** Mavjud (trial'dan oldin ro'yxatdan o'tgan) o'yinchilarga ham bir martalik sinov: faqat `TRIAL_EXISTING=1` bo'lsa. Ro'yxatdan o'tgan sana saqlanmagani uchun muddat «hozirdan» boshlanadi; `trialUntil` yozilgach qayta berilmaydi. */
+  grantExistingTrial(uid: string) { if (process.env.TRIAL_EXISTING === "1") this.startTrial(uid); }
   startTrial(uid: string): boolean { const e = this.ent(uid); if (!this.trialDays || e.trialUntil) return false; this.ents.set(uid, { ...e, trialUntil: this.now() + this.trialDays * DAY }); return true; }
   /** Oynalar chegarasi (Toshkent UTC+5: kun 00:00, hafta dushanba, oy 1-sana). */
   private windows() { const L = this.now() + TZ, d = new Date(L), day = Math.floor(L / DAY) * DAY, wd = (d.getUTCDay() + 6) % 7, month = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); return { day: day - TZ, week: day - wd * DAY - TZ, month: month - TZ, nextDay: day + DAY - TZ, nextWeek: day - wd * DAY + 7 * DAY - TZ, nextMonth: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - TZ }; }
   usage(uid: string) { const w = this.windows(), st = this.ents.get(uid)?.starts ?? []; return { day: st.filter((t) => t >= w.day).length, week: st.filter((t) => t >= w.week).length, month: st.filter((t) => t >= w.month).length, resets: { day: w.nextDay, week: w.nextWeek, month: w.nextMonth } }; }
   /** Yangi maydon ochish mumkinmi: chegara bo'lmasa yoki hech biri to'lmagan bo'lsa. `coupon` — kupon bilan ochish (chegara o'tkazib yuboriladi, kupon bo'lishi shart). */
   createCheck(uid: string, coupon = false): { ok: true; viaCoupon: boolean } | { ok: false; error: "room_limit" | "no_coupon"; detail: { quota: Quota; usage: ReturnType<Commerce["usage"]>; coupons: number; plan: PlanId } } {
-    const q = this.quotaOf(uid), u = this.usage(uid), full = (q.day !== null && u.day >= q.day) || (q.week !== null && u.week >= q.week) || (q.month !== null && u.month >= q.month);
+    this.grantExistingTrial(uid); const q = this.quotaOf(uid), u = this.usage(uid), full = (q.day !== null && u.day >= q.day) || (q.week !== null && u.week >= q.week) || (q.month !== null && u.month >= q.month);
     const coupons = this.ents.get(uid)?.coupons ?? 0, detail = { quota: q, usage: u, coupons, plan: this.plan(uid) };
     if (coupon) return coupons > 0 ? { ok: true, viaCoupon: true } : { ok: false, error: "no_coupon", detail };
     return full ? { ok: false, error: "room_limit", detail } : { ok: true, viaCoupon: false };
