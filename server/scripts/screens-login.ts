@@ -28,7 +28,7 @@ for (const [tag, w, h] of [["n", 390, 844], ["d", 1440, 900]] as [string, number
   await p.getByLabel("Telefon yoki Email").waitFor({ timeout: 15000 }); await p.screenshot({ path: `${OUT}/${tag}-login-1.png` }); await scan(p, `kirish ${tag}`);
   { const m = await p.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight })); if (m.sh > m.ih + 1) { total++; console.log(`SIG'MAYDI kirish ${tag}: ${m.sh} > ${m.ih}`); } }
   // Google tugmasi (hali ulanmagan: aniq xabar) va ro'yxatdan o'tish tabi
-  await p.getByRole("button", { name: "Google hisobi orqali kirish" }).click(); await p.getByText("Google orqali kirish tez orada").waitFor(); await p.screenshot({ path: `${OUT}/${tag}-login-google.png` }); await scan(p, `google ${tag}`);
+  await p.getByRole("button", { name: "Google hisobi orqali kirish" }).click(); await p.getByText("Google orqali kirish hozir mavjud emas").waitFor(); await p.screenshot({ path: `${OUT}/${tag}-login-google.png` }); await scan(p, `google ${tag}`);
   await p.getByRole("tab", { name: "Ro'yxatdan o'tish" }).click(); await p.getByLabel("Ismingiz").waitFor(); await p.screenshot({ path: `${OUT}/${tag}-login-register.png` }); await scan(p, `ro'yxat ${tag}`);
   await p.getByRole("tab", { name: "Kirish", exact: true }).click(); await p.getByLabel("Telefon yoki Email").waitFor();
   await p.getByLabel("Telefon yoki Email").fill(tag === "n" ? "90 123 45 67" : "91 765 43 21"); await p.getByRole("button", { name: "Tizimga kirish" }).click();
