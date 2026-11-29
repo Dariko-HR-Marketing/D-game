@@ -76,3 +76,17 @@ GATE_TG_GROUP_URL=https://t.me/tajriba24_group
 ```
 Hamma obuna Telegram botda bitta panelda (kanal, tavsiya guruhi; Instagram/YouTube yoqilsa ular ham). `GATE_PUBLIC_API_URL` o'zgargan yoki bot yangi bo'lsa, server qayta ishga tushganda webhook o'zi qayta ulanadi (`message` va `callback_query`).
 
+
+## Deploy'dan keyin sayt tashqaridan ochilmasa (ufw + Docker)
+Belgi: serverning o'zida `curl` ishlaydi (`api/ready` 200), lekin telefon va kompyuterdan sayt ochilmaydi; `tcpdump -ni any 'tcp port 443 and not net 127.0.0.0/8 and not net 172.16.0.0/12'` tashqi `Flags [S]` paketlarni ko'rsatadi, javob (`Out`) yo'q.
+
+Sabab (2026-11-29 voqeasi): `ufw` ning Docker integratsiyasi `DOCKER-USER` zanjirida `172.16.0.0/12` ga yangi ulanishlarni rad etadi (`ufw-docker-logging-deny`). Tashqi so'rov DNAT'dan keyin konteyner manziliga (`172.18.0.x`) boradi va, agar unga `ufw route` ruxsati bo'lmasa, tashlanadi. Avval konteyner IP'siga bog'langan qoidalar (`allow vps-web-1 443/tcp`) bor edi; deploy konteynerni qayta yaratganda IP o'zgardi va ruxsat yaroqsiz bo'lib qoldi.
+
+Tekshirish: `iptables -L ufw-docker-logging-deny -v -n` (DROP hisoblagichi saytga kirishda o'sadimi).
+Doimiy tuzatish (IP'ga bog'liq emas):
+```bash
+ufw route allow proto tcp from any to any port 80
+ufw route allow proto tcp from any to any port 443
+ufw route allow proto udp from any to any port 443
+```
+Eski IP'li `ufw route` qoidalarini `ufw status numbered` dan topib `ufw delete N` bilan o'chirish mumkin. Deploy skripti (`.github/workflows/deploy.yml`) `/ready` ni tashqi manzildan tekshiradi; qizil chiqsa, avval shu bo'limga qarang.
