@@ -6,6 +6,10 @@
 # API (server) CSP ni o'zi qo'yadi (server/src/app.ts; ota-ona sahifasi — alohida siyosat), shuning uchun bu yerda faqat APP va ADMIN.
 # Siyosat matni `server/scripts/csp-check.ts` tomonidan shu fayldan o'qiladi va haqiqiy brauzerda tekshiriladi (CI).
 (csp_app) {
+	header {$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://{$API_DOMAIN}; font-src 'self' data:; connect-src 'self' https://{$API_DOMAIN} wss://{$API_DOMAIN} https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+}
+# Admin: Google skripti kerak emas, shuning uchun alohida (torroq) siyosat.
+(csp_admin) {
 	header {$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://{$API_DOMAIN}; font-src 'self' data:; connect-src 'self' https://{$API_DOMAIN} wss://{$API_DOMAIN}; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 }
 
@@ -50,7 +54,7 @@
 
 {$ADMIN_DOMAIN} {
 	import security
-	import csp_app
+	import csp_admin
 	encode zstd gzip
 	# Karta rasmlari admin panelda ham ko'rinadi (aks holda /cards/* index.html ga tushib, rasm chiqmaydi)
 	handle_path /cards/* {
