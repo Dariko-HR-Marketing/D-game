@@ -23,11 +23,11 @@ export function InstallBanner({ top = 64 }: { top?: number }) {
     <View style={[s.wrap, { top }]} role="region" aria-label={uz.install.title} testID="install-banner">
       <View style={s.card}>
         <View style={s.top}>
-          <View style={s.ico} aria-hidden><Icon name="home" size={22} color="#fff" /></View>
-          <View style={{ flex: 1, minWidth: 0 }}><Text style={s.t}>{uz.install.title}</Text><Text style={s.d}>{mode === "ios" ? uz.install.iosLead : uz.install.lead}</Text></View>
+          <View style={s.ico} aria-hidden><Icon name="home" size={20} color="#fff" /></View>
+          <View style={{ flex: 1, minWidth: 0 }}><Text style={s.t} numberOfLines={1}>{uz.install.title}</Text><Text style={s.d} numberOfLines={mode === "ios" ? 2 : 1}>{mode === "ios" ? uz.install.iosLead : uz.install.lead}</Text></View>
+          {mode === "prompt" && <Pressable accessibilityRole="button" onPress={install} style={s.cta} testID="install-go"><Text style={s.ctaT}>{uz.install.cta}</Text></Pressable>}
           <Pressable accessibilityRole="button" accessibilityLabel={uz.install.close} onPress={close} style={s.x} testID="install-close"><Text style={s.xT} aria-hidden>✕</Text></Pressable>
         </View>
-        {mode === "prompt" && <Pressable accessibilityRole="button" onPress={install} style={s.cta} testID="install-go"><Text style={s.ctaT}>{uz.install.cta}</Text></Pressable>}
         {mode === "ios" && !steps && <Pressable accessibilityRole="button" onPress={() => setSteps(true)} style={s.cta} testID="install-how"><Text style={s.ctaT}>{uz.install.how}</Text></Pressable>}
         {mode === "ios" && steps && <View style={s.steps} accessibilityLiveRegion="polite">{uz.install.iosSteps.map((t, i) => <Text key={i} style={s.step}><Text style={s.stepN}>{i + 1}. </Text>{t}</Text>)}</View>}
       </View>
@@ -36,9 +36,9 @@ export function InstallBanner({ top = 64 }: { top?: number }) {
 const s = StyleSheet.create({
   wrap: { position: "absolute", left: space.md, right: space.md, zIndex: 30, alignItems: "center" },
   card: { width: "100%", maxWidth: 520, backgroundColor: color.navy, borderRadius: radius.lg, padding: space.md, gap: space.sm, ...shadow },
-  top: { flexDirection: "row", alignItems: "center", gap: space.md }, ico: { width: 44, height: 44, borderRadius: 14, backgroundColor: color.green, alignItems: "center", justifyContent: "center" },
+  top: { flexDirection: "row", alignItems: "center", gap: space.md }, ico: { width: 40, height: 40, borderRadius: 12, backgroundColor: color.green, alignItems: "center", justifyContent: "center" },
   t: { color: "#fff", fontWeight: "800", fontSize: font.md }, d: { color: "#C9D6E0", fontSize: font.sm, lineHeight: 18, marginTop: 1 },
   x: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center" }, xT: { color: "#C9D6E0", fontSize: 18 },
-  cta: { minHeight: 48, borderRadius: radius.md, backgroundColor: color.green, alignItems: "center", justifyContent: "center" }, ctaT: { color: "#fff", fontWeight: "800", fontSize: font.md },
+  cta: { minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: color.green, alignItems: "center", justifyContent: "center" }, ctaT: { color: "#fff", fontWeight: "800", fontSize: font.md },
   steps: { gap: 6, paddingTop: 2 }, step: { color: "#fff", fontSize: font.sm, lineHeight: 20 }, stepN: { color: "#7FE0B4", fontWeight: "800" },
 });
