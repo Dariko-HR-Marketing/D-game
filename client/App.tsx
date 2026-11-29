@@ -25,6 +25,7 @@ const ShopScreen = lazyNamed(() => import("./src/ui/Biz"), "ShopScreen"), ClassS
 import { httpBase, makeHttp, makeAuth } from "./src/net/http";
 import { setAvatarBase } from "./src/net/avatarBase";
 import { ConnBanner } from "./src/ui/ConnBanner";
+import { PullToRefresh } from "./src/ui/PullToRefresh";
 import { useForeground } from "./src/useForeground";
 import { Login } from "./src/ui/Login";
 import { Landing } from "./src/ui/Landing";
@@ -148,7 +149,7 @@ function Game_({ session, onLogout }: { session: Sess; onLogout: () => void }) {
     <SafeAreaView style={s.rootT}>
       <AppBackdrop />
       <StatusBar style="dark" />
-      <ConnBanner st={st} />
+      <ConnBanner st={st} onRetry={() => conn.resume()} onReload={() => (globalThis as any).location?.reload?.()} /><PullToRefresh onRefresh={() => { if (room) conn.resume(); else (globalThis as any).location?.reload?.(); }} />
       {st.paywall && !room && <Paywall http={http} info={st.paywall} onCoupon={() => conn.createWithCoupon()} onLater={() => conn.clearPaywall()} />}
       {stale && (<Pressable accessibilityRole="button" accessibilityLabel={uz.update.label} onPress={() => { try { (globalThis as any).location.reload(); } catch { /* mahalliy ilova */ } }} style={{ backgroundColor: night.brand, paddingVertical: 10, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 44 }} testID="update-banner"><Text style={{ color: night.text, fontWeight: "800" }}>{uz.update.text}</Text><Text style={{ color: night.accent, fontWeight: "800", textDecorationLine: "underline" }}>{uz.update.action}</Text></Pressable>)}
       {subGate && <SubscribeGate http={http} onClose={() => setSubGate(false)} onDone={() => setSubGate(false)} />}

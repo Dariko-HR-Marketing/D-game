@@ -14,12 +14,14 @@ export interface Lobbies { restricted?: boolean; rooms: LobbyRow[]; playing: Pla
 export interface PaywallInfo { error: "room_limit" | "no_coupon"; detail: { quota: { day: number | null; week: number | null; month: number | null }; usage: { day: number; week: number; month: number; resets: { day: number; week: number; month: number } }; coupons: number; plan: "start" | "plus" | "premium" } }
 export interface ConnState { gateN?: number; paywall?: PaywallInfo | null; lobbies?: Lobbies | null; status: "connecting" | "online" | "offline"; room: RoomView | null; error: string | null; chat: ChatMsg[]; voice: string[]; lost: boolean; restoredAt: number | null; calcFb: { error: string; n: number; detail?: any } | null }
 
+const PING = JSON.stringify({ type: "ping" }), HB_MS = 10_000, HB_DEAD_MS = 25_000, CONNECT_TIMEOUT_MS = 10_000;
 export class Connection {
   state: ConnState = { status: "connecting", room: null, error: null, chat: [], voice: [], lost: false, restoredAt: null, calcFb: null };
   private fbN = 0;
   private ws: WS | null = null;
   private listeners = new Set<(s: ConnState) => void>();
   private retry = 0;
+  private rx = 0; private hb: any = null; private ct: any = null; // nazorat: oxirgi xabar vaqti, ping intervali, ulanish kutish taymeri
   private closed = false;
   private rejoinCode: string | null = null; private watching = false; // jonli ro'yxatga obuna: qayta ulanganda tiklanadi
   private lastAct: { action: Record<string, unknown>; retries: number } | null = null; // eski holat raqami (stale_seq) bo'lsa, yangi holat kelgach harakat 3 martagacha qayta yuboriladi
@@ -36,15 +38,18 @@ export class Connection {
   connect() {
     this.closed = false;
     const ws = this.make(`${this.url}/ws?token=${encodeURIComponent(this.token)}`);
-    this.ws = ws;
+    this.ws = ws; this.armConnectTimeout(ws);
     ws.onopen = () => {
+      this.clearConnectTimeout(); this.armWatch(ws);
       this.retry = 0; this.set({ status: "online", error: null });
       if (this.watching) this.send({ type: "lobbies", on: true });
       if (this.rejoinCode) { this.expecting = true; this.send({ type: "join", code: this.rejoinCode }); } // §6.3: qayta ulanganda holat tiklanadi
       else if (this.state.lost) this.set({ lost: false, restoredAt: Date.now() }); // xonada emas: kutiladigan holat yo'q
     };
     ws.onmessage = (e) => {
-      let m: any; try { m = JSON.parse(e.data); } catch { return; } // proksi xato sahifasi va h.k. — e'tiborsiz
+      this.rx = Date.now(); // har qanday xabar — ulanish tirik
+      let m: any; try { m = JSON.parse(e.data); } catch { return; }
+      if (m?.type === "pong") return; // proksi xato sahifasi va h.k. — e'tiborsiz
       if (m.type === "state") {
         if (!this.expecting && !this.state.room) return;
         this.rejoinCode = m.room.code; this.set({ room: m.room, error: null, ...(this.state.lost ? { lost: false, restoredAt: Date.now() } : {}) });
@@ -70,6 +75,7 @@ export class Connection {
       }
     };
     ws.onclose = (e) => {
+      this.clearConnectTimeout(); this.disarmWatch();
       if (e?.code === 4401) { this.closed = true; this.set({ status: "offline", error: "unauthorized" }); return; } // token eskirgan/yaroqsiz: qayta ulanish foydasiz, qayta kirish kerak
       this.set({ status: "offline", lost: true });
       if (this.closed) return;
@@ -77,11 +83,28 @@ export class Connection {
       this.setTimer(() => this.connect(), delay);
     };
   }
-  close() { this.closed = true; this.ws?.close(); }
+  /** Nazorat: har 10 s ping; 25 s hech qanday xabar kelmasa ulanish «jim o'lgan» (tarmoq almashgan, uyqu) deb qayta ulanadi. Brauzer serverning ping kadrini ko'rsatmaydi, shuning uchun ilova darajasidagi ping kerak. */
+  private armWatch(ws: WS) {
+    this.disarmWatch(); this.rx = Date.now();
+    const t: any = setInterval(() => {
+      if (this.ws !== ws || this.closed) return;
+      if (Date.now() - this.rx > HB_DEAD_MS) { this.resume(); return; }
+      if (ws.readyState === undefined || ws.readyState === 1) { try { ws.send(PING); } catch { /* yopilgan: onclose qayta ulaydi */ } }
+    }, HB_MS); t?.unref?.(); this.hb = t;
+  }
+  private disarmWatch() { if (this.hb) { clearInterval(this.hb); this.hb = null; } }
+  /** Ulanish 10 s ichida ochilmasa (yomon tarmoq, jim bloklash) kutib o'tirmaymiz: yopib, qayta urinamiz. */
+  private armConnectTimeout(ws: WS) {
+    this.clearConnectTimeout();
+    const t: any = setTimeout(() => { if (this.ws === ws && ws.readyState === 0) { try { ws.close(); } catch { /* */ } } }, CONNECT_TIMEOUT_MS); t?.unref?.(); this.ct = t;
+  }
+  private clearConnectTimeout() { if (this.ct) { clearTimeout(this.ct); this.ct = null; } }
+  close() { this.closed = true; this.clearConnectTimeout(); this.disarmWatch(); this.ws?.close(); }
   /** Ilovadan/ustundan chiqib qaytildi (yoki tarmoq qaytdi): eski ulanish jim o'lgan bo'lishi mumkin — «Aloqa uzildi» ko'rsatib, yangi ulanish ochamiz va holatni qayta olamiz. */
   resume() {
     if (this.closed) return;
     this.set({ lost: true });
+    this.clearConnectTimeout(); this.disarmWatch();
     const old = this.ws; if (old) { old.onopen = null; old.onmessage = null; old.onclose = null; try { old.close(); } catch { /* allaqachon yopiq */ } }
     this.retry = 0; this.connect();
   }

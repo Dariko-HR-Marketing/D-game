@@ -168,7 +168,7 @@ export const uz = {
     exitTitle: "Kichik aylanadan chiqish", exitCash: "Naqd ≥ 1 000 000", exitFlow: "Passiv daromad ≥ 25 000", exitCashN: "Naqd ≥", exitFlowN: "Passiv daromad ≥", exitDebt: "Qarz yo'q", exitPartner: "Sheriklik yopilgan",
     before: "Oldin", after: "Keyin",
   },
-  conn: { lost: "Aloqa uzildi. Qayta ulanmoqda…", restored: "Aloqa tiklandi" },
+  conn: { lost: "Aloqa uzildi. Qayta ulanmoqda…", restored: "Aloqa tiklandi", retry: "Qayta ulanish", reload: "Sahifani yangilash", pullHint: "Yangilash uchun pastga torting", pullGo: "Qo'yib yuboring: yangilanadi", refreshing: "Yangilanmoqda…", refresh: "Yangilash" },
   ledger: {
     cash: "Naqd", passive: "Passiv daromad", flow: "Oylik pul oqimi", now: "Hozir", newWord: "yangi", minus: "minus", attempt: "urinish",
     gateTitle: "Hisobingiz o'zgardi — yangilang", gateHint: "Yangi qiymatlarni o'zingiz hisoblab kiriting. Shundan keyin kubik tashlash ochiladi. Ma'lumot: chapdagi «Moliyaviy holat».", gateSubmit: "Tasdiqlash",
