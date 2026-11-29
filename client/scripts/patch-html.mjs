@@ -21,5 +21,5 @@ once("<noscript>\n      You need to enable JavaScript to run this app.\n    </no
 once("</head>", "  " + seoHead(process.env.SITE_URL || "https://tajriba24.uz") + "\n  </head>");
 writeFileSync(f, h);
 // service worker: har eksportda yangi versiya raqami (eski keshlar activate'da o'chiriladi)
-const sw = new URL("../dist/sw.js", import.meta.url); writeFileSync(sw, readFileSync(sw, "utf8").replace("__BUILD__", String(Date.now())));
+const sw = new URL("../dist/sw.js", import.meta.url); writeFileSync(sw, readFileSync(sw, "utf8").replace('"__BUILD__"', JSON.stringify(String(Date.now()))));
 console.log("index.html tuzatildi");

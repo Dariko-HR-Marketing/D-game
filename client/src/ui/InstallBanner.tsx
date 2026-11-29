@@ -10,8 +10,8 @@ const read = (): number | null => { try { const v = (globalThis as any).localSto
 const standalone = (): boolean => { const g: any = globalThis; try { return !!g.matchMedia?.("(display-mode: standalone)")?.matches || g.navigator?.standalone === true; } catch { return false; } };
 
 /** Telefonga o'rnatish taklifi (vaqtincha «ilova»: PWA). Android/Chrome — bir bosishda o'rnatish; iOS Safari — «Bosh ekranga qo'shish» qadamlari.
- *  Faqat telefon kengligida, o'rnatilmagan bo'lsa va 7 kun ichida yopilmagan bo'lsa chiqadi. */
-export function InstallBanner({ bottom = 76 }: { bottom?: number }) {
+ *  Faqat telefon kengligida, o'rnatilmagan bo'lsa va 7 kun ichida yopilmagan bo'lsa chiqadi. Tepada (sarlavha ostida) turadi: pastdagi asosiy tugmalarni to'smaydi. */
+export function InstallBanner({ top = 64 }: { top?: number }) {
   const { width } = useWindowDimensions(); const [, tick] = useState(0); const [dismissed, setDismissed] = useState<number | null>(read()); const [steps, setSteps] = useState(false);
   useEffect(() => { const g: any = globalThis; const h = () => tick((n) => n + 1); g.addEventListener?.("t24-install-ready", h); g.addEventListener?.("t24-installed", h); return () => { g.removeEventListener?.("t24-install-ready", h); g.removeEventListener?.("t24-installed", h); }; }, []);
   const g: any = globalThis; const evt = g.__t24Install;
@@ -20,7 +20,7 @@ export function InstallBanner({ bottom = 76 }: { bottom?: number }) {
   const close = () => { const t = Date.now(); try { g.localStorage?.setItem(KEY, String(t)); } catch { /* */ } setDismissed(t); };
   const install = async () => { try { await evt.prompt(); const r = await evt.userChoice; if (r?.outcome === "accepted") g.__t24Install = null; else close(); } catch { close(); } tick((n) => n + 1); };
   return (
-    <View style={[s.wrap, { bottom }]} role="region" aria-label={uz.install.title} testID="install-banner">
+    <View style={[s.wrap, { top }]} role="region" aria-label={uz.install.title} testID="install-banner">
       <View style={s.card}>
         <View style={s.top}>
           <View style={s.ico} aria-hidden><Icon name="home" size={22} color="#fff" /></View>
