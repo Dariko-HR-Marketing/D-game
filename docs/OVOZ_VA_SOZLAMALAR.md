@@ -99,5 +99,11 @@ Oferta yurist tomonidan tasdiqlangan; imzolash masalasi keyinroq hal qilinadi. H
 - `OFFER_VERSION` standart qiymati `2026-11-27`; u `client/public/oferta.html` dagi versiya bilan bir xil bo'lishi kerak. Hujjat matni o'zgarsa, versiyani yangilang: yangi foydalanuvchilar yangi versiyaga rozilik beradi, eskilariga yozuv tarixi saqlanadi.
 - `client/public/oferta.html`, `tolov-oferta.html`, `tashkilot-oferta.html`, `maxfiylik.html` ichida hozir «Loyiha» belgisi turibdi. Imzo/tasdiq tayyor bo'lgach uni olib tashlaymiz (hozir tegilmadi).
 
-## 4. Keyinroq (kalitlar tayyor bo'lganda)
+## 4. Yangi o'yinchiga 7 kun cheksiz xona (trial)
+- **Qanday ishlaydi:** yangi ro'yxatdan o'tgan (birinchi marta ismini kiritgan) o'yinchi 7 kun davomida cheksiz o'yin maydoni ocha oladi; bu kunlar kun/hafta/oy hisoblagichiga yozilmaydi. 7 kundan keyin tanlangan paket chegarasi qaytadi. Do'kon va Paketlar sahifasida «Qoldi: N kun» ko'rinadi. Premium emas, faqat xona ochishdagi cheklov olinadi.
+- **Kunlar soni:** `TRIAL_DAYS` (standart 7; `0` = o'chiq).
+- **Eski o'yinchilarga ham:** trial chiqishidan oldin ro'yxatdan o'tganlar uni olmagan (ro'yxatdan o'tgan sana saqlanmagan). Ularga ham bir marta 7 kun berish uchun `.env` ga `TRIAL_EXISTING=1` yozing va `cd /opt/tajriba24/deploy/vps && docker compose up -d server`. Muddat «hozirdan» hisoblanadi, bir marta beriladi (tugaganlarga qayta berilmaydi).
+- **Muhim:** 7 kundan keyingi Start chegarasi (kuniga 1, haftada 2, oyiga 6) hozir **pilot qiymat**; yakuniy raqamlarni siz tasdiqlaysiz (admin → Paketlar).
+
+## 5. Keyinroq (kalitlar tayyor bo'lganda)
 Instagram (`GATE_IG_*`), YouTube (`GATE_YT_*`), Eskiz (SMS), Payme/Click: batafsil [DEPLOY.md](DEPLOY.md) va [PAYMENTS.md](PAYMENTS.md). Kalit kelganda shu hujjatga yangi bo'lim qo'shamiz.

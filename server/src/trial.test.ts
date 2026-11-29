@@ -20,4 +20,15 @@ describe("yangi o'yinchi: 7 kunlik cheklovsiz davr", () => {
     c.commitStart("R1", "old"); expect(c.createCheck("old").ok).toBe(false);
     c.trialDays = 0; expect(c.startTrial("z")).toBe(false);
   });
+  it("TRIAL_EXISTING=1: trial'dan oldingi o'yinchiga ham bir marta 7 kun beriladi; yoqilmasa berilmaydi", async () => {
+    const now = { t: T0 }; const c = await mk(now).load(); c.seedPilot();
+    c.commitStart("R1", "old"); expect(c.createCheck("old").ok).toBe(false); // env yo'q: chegara amalda
+    process.env.TRIAL_EXISTING = "1";
+    try {
+      expect(c.createCheck("old").ok).toBe(true); expect(c.inTrial("old")).toBe(true); // endi 7 kun cheklovsiz
+      now.t = T0 + 7 * DAYMS + 1000; expect(c.inTrial("old")).toBe(false); // tugadi
+      expect(c.createCheck("old").ok).toBe(true); c.commitStart("A", "old"); // endi hisoblanadi
+      const r = c.createCheck("old"); expect(r.ok).toBe(false); // qayta berilmaydi: Start chegarasi (kuniga 1) qaytdi
+    } finally { delete process.env.TRIAL_EXISTING; }
+  });
 });
