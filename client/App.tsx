@@ -6,7 +6,7 @@ import { Connection, ConnState } from "./src/net/connection";
 import { paced } from "./src/net/paced";
 import { VoiceEngine } from "./src/voice/engine";
 import { AppBackdrop } from "./src/ui/AppBackdrop";
-import { WinterBackdrop } from "./src/seasonal/Winter";
+import { NewYearToast, WinterBackdrop } from "./src/seasonal/Winter";
 import { Home } from "./src/ui/Home";
 import { Lobby } from "./src/ui/Lobby";
 import { DreamPick } from "./src/ui/DreamPick";
@@ -35,7 +35,7 @@ import { Packs, Paywall, PayResult } from "./src/ui/Packs";
 import { Tour } from "./src/ui/Tour";
 import { gameTourId, type TourId } from "./src/tours";
 import { isMyTurn } from "./src/model";
-import { color, night } from "./src/theme";
+import { authUi, color, night } from "./src/theme";
 import { errText, uz } from "./src/i18n/uz";
 import { Button } from "./src/ui/Button";
 import { ClaimSeat } from "./src/ui/ClaimSeat";
@@ -89,12 +89,12 @@ export default function App() {
     return () => { off = true; };
   }, [auth]);
   if (!fontsLoaded || sess === undefined) return null;
-  if (!sess && landing && (globalThis as any).document) return (<SafeAreaView style={[s.root, { backgroundColor: "#F7FBF9" }]}><StatusBar style="dark" /><View role="main" style={{ flex: 1 }}><Landing onStart={() => setLanding(false)} /></View></SafeAreaView>);
+  if (!sess && landing && (globalThis as any).document) return (<SafeAreaView style={[s.root, { backgroundColor: "#F7FBF9" }]}><StatusBar style="dark" /><View role="main" style={{ flex: 1 }}><Landing onStart={() => setLanding(false)} /></View><NewYearToast /></SafeAreaView>);
   if (!sess) return (
-    <SafeAreaView style={[s.root, { backgroundColor: night.bg }]}><StatusBar style="light" /><View role="main" style={{ flex: 1 }}>
+    <SafeAreaView style={[s.root, { backgroundColor: authUi.bg }]}><WinterBackdrop /><StatusBar style="light" /><View role="main" style={{ flex: 1 }}>
       <Login auth={auth} onSignupProfile={(p) => store.set("tajriba24-signup-profile", JSON.stringify(p))} onDone={(x, remember) => { const j = JSON.stringify(x); if (remember) { store.set("tajriba24-session", j); sstore.set("tajriba24-session", null); } else { sstore.set("tajriba24-session", j); store.set("tajriba24-session", null); } setSess(x); }} />
       {loginErr && <Text style={{ color: "#FCA5A5", textAlign: "center", padding: 8 }} accessibilityRole="alert">{errText("network")}</Text>}
-    </View></SafeAreaView>);
+    </View><NewYearToast /></SafeAreaView>);
   return <Game_ session={sess} onLogout={() => { if (sess.token !== sess.userId) void fetch(httpBase(SERVER) + "/auth/logout", { method: "POST", headers: { authorization: `Bearer ${sess.token}` } }).catch(() => {}); store.set("tajriba24-session", null); sstore.set("tajriba24-session", null); store.set("tajriba24-signup-profile", null); setSess(null); }} />;
 }
 
@@ -149,7 +149,7 @@ function Game_({ session, onLogout }: { session: Sess; onLogout: () => void }) {
   const tourId: TourId | null = rulesOpen || gated ? null : !room ? SCREEN_TOUR[screen] ?? null : room.closed ? null : !room.state ? "lobby" : room.state.phase === "dreams" ? "dreams" : room.state.winner ? "result" : gameTourId(myCircle);
   return (
     <SafeAreaView style={s.rootT}>
-      <AppBackdrop />{!room && <WinterBackdrop />}
+      <AppBackdrop /><WinterBackdrop />
       <StatusBar style="dark" />
       <ConnBanner st={st} onRetry={() => conn.resume()} onReload={() => (globalThis as any).location?.reload?.()} /><PullToRefresh onRefresh={() => { if (room) conn.resume(); else (globalThis as any).location?.reload?.(); }} />
       {st.paywall && !room && <Paywall http={http} info={st.paywall} onCoupon={() => conn.createWithCoupon()} onLater={() => conn.clearPaywall()} />}
@@ -174,6 +174,7 @@ function Game_({ session, onLogout }: { session: Sess; onLogout: () => void }) {
         : <Game http={http} room={room} userId={userId} onAct={(a) => conn.act(a)} onLeave={() => conn.leave()} onResume={() => conn.resumePlay()} onBreak={() => conn.breakPlay()} chat={st.chat} onChat={(m) => conn.sendChat(m)} voice={voice} onRules={() => setRulesOpen(true)} error={st.error} status={st.status} calcFb={st.calcFb} />}
       </Later></View>
       {!room && screen === "home" && <InstallBanner />}
+      <NewYearToast />
       <Tour id={tourId} defer={(!!room?.state && (tourId === "game-small" || tourId === "game-big") && isMyTurn(room, userId))} onRules={() => setRulesOpen(true)} />
     </SafeAreaView>
   );

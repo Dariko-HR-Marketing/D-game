@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { winterPhase, untilNewYear, winterTheme } from "./winterTheme";
+import { winterPhase, untilNewYear, winterTheme, msToNextHour } from "./winterTheme";
 
 const t = (iso: string) => Date.parse(iso);
 describe("Qishki bezak: sana bo'yicha yoqish/o'chirish (Asia/Tashkent)", () => {
@@ -20,5 +20,13 @@ describe("Qishki bezak: sana bo'yicha yoqish/o'chirish (Asia/Tashkent)", () => {
     expect(untilNewYear(t("2026-12-20T08:30:00+05:00"))).toEqual({ d: 11, h: 15, m: 30 });
     expect(untilNewYear(t("2026-12-31T23:59:30+05:00"))).toEqual({ d: 0, h: 0, m: 1 });
     expect(untilNewYear(t("2027-01-01T00:00:00+05:00"))).toBeNull();
+  });
+});
+
+describe("Soatlik xabar", () => {
+  it("keyingi soat boshi (Toshkent vaqti)", () => {
+    expect(msToNextHour(t("2026-12-20T08:59:30+05:00"))).toBe(30_000);
+    expect(msToNextHour(t("2026-12-20T09:00:00+05:00"))).toBe(3_600_000);
+    expect(new Date(t("2026-12-20T08:20:00+05:00") + msToNextHour(t("2026-12-20T08:20:00+05:00"))).toISOString()).toBe("2026-12-20T04:00:00.000Z");
   });
 });

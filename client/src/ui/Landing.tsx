@@ -6,7 +6,7 @@ import { Icon, type IconName } from "./Icon";
 import { money } from "../format";
 import { uz } from "../i18n/uz";
 import { color, font, GREEN_TEXT, radius, space } from "../theme";
-import { NewYearBadge, WinterDivider, WinterHero } from "../seasonal/Winter";
+import { NewYearBadge, WinterBackdrop, WinterDivider, WinterHero } from "../seasonal/Winter";
 
 const L = uz.landing;
 const nb = (t: string) => t.replace(/ /g, " ");
@@ -48,12 +48,13 @@ export function Landing({ onStart }: { onStart: () => void }) {
         <View style={{ flex: 1 }}><Text style={s.featT}>{t}</Text><Text style={s.featD}>{d}</Text></View>
       </View>))}</View>);
   if (!wide) return (
-    <ScrollView style={s.root} contentContainerStyle={s.mobile} testID="landing">
+    <View style={s.root}><WinterBackdrop /><ScrollView style={{ flex: 1 }} contentContainerStyle={s.mobile} testID="landing">
       <View style={{ gap: space.md, marginHorizontal: -space.lg, paddingHorizontal: space.lg, marginTop: -space.md, paddingTop: space.md }}><WinterHero compact />{nav}{copy}</View><View style={{ alignItems: "center", marginTop: space.md }}>{Photo}</View>{feats}
       <Text style={s.foot}>{L.footer}</Text>
-    </ScrollView>);
+    </ScrollView></View>);
   return (
     <View style={s.root} testID="landing">
+      <WinterBackdrop />
       <View style={[s.inner, { maxWidth: maxW }]}>
         {nav}
         <View style={s.hero}>
