@@ -6,6 +6,7 @@ import { Connection, ConnState } from "./src/net/connection";
 import { paced } from "./src/net/paced";
 import { VoiceEngine } from "./src/voice/engine";
 import { AppBackdrop } from "./src/ui/AppBackdrop";
+import { WinterBackdrop } from "./src/seasonal/Winter";
 import { Home } from "./src/ui/Home";
 import { Lobby } from "./src/ui/Lobby";
 import { DreamPick } from "./src/ui/DreamPick";
@@ -148,7 +149,7 @@ function Game_({ session, onLogout }: { session: Sess; onLogout: () => void }) {
   const tourId: TourId | null = rulesOpen || gated ? null : !room ? SCREEN_TOUR[screen] ?? null : room.closed ? null : !room.state ? "lobby" : room.state.phase === "dreams" ? "dreams" : room.state.winner ? "result" : gameTourId(myCircle);
   return (
     <SafeAreaView style={s.rootT}>
-      <AppBackdrop />
+      <AppBackdrop />{!room && <WinterBackdrop />}
       <StatusBar style="dark" />
       <ConnBanner st={st} onRetry={() => conn.resume()} onReload={() => (globalThis as any).location?.reload?.()} /><PullToRefresh onRefresh={() => { if (room) conn.resume(); else (globalThis as any).location?.reload?.(); }} />
       {st.paywall && !room && <Paywall http={http} info={st.paywall} onCoupon={() => conn.createWithCoupon()} onLater={() => conn.clearPaywall()} />}
