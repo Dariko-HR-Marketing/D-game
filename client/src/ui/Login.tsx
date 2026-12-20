@@ -52,7 +52,7 @@ export function Login({ auth, onDone, onSignupProfile }: { auth: ReturnType<type
   }, [gOn, tab, remember, gKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const google = () => setStatus(AUTH_METHODS.google ? null : { kind: "info", text: uz.login.googleSoon });
   return (
-    <ScrollView style={{ backgroundColor: authUi.bg }} contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" bounces={false}>
+    <ScrollView style={{ backgroundColor: "transparent" }} contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" bounces={false}>
       <View style={[s.shell, wide && s.shellWide]}>
         {/* Chap: brend va va'da */}
         <View style={[s.brandPane, wide ? s.brandWide : s.brandNarrow]}>
@@ -138,7 +138,7 @@ export function Login({ auth, onDone, onSignupProfile }: { auth: ReturnType<type
 }
 
 const s = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: space.lg, backgroundColor: authUi.bg },
+  scroll: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: space.lg }, // fon — App (qishki bezak ortida ko'rinsin)
   shell: { width: "100%", maxWidth: 460, borderRadius: radius.xl + 4, overflow: "hidden", borderWidth: 1, borderColor: authUi.lineSoft, backgroundColor: authUi.panel },
   shellWide: { maxWidth: 960, flexDirection: "row" },
   brandPane: { overflow: "hidden", justifyContent: "space-between", backgroundColor: authUi.brand },

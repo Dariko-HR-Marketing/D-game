@@ -6,6 +6,7 @@ import { Icon, type IconName } from "./Icon";
 import { money } from "../format";
 import { uz } from "../i18n/uz";
 import { color, font, GREEN_TEXT, radius, space } from "../theme";
+import { NewYearBadge, WinterBackdrop, WinterDivider, WinterHero } from "../seasonal/Winter";
 
 const L = uz.landing;
 const nb = (t: string) => t.replace(/ /g, " ");
@@ -38,23 +39,26 @@ export function Landing({ onStart }: { onStart: () => void }) {
         <Pressable onPress={onStart} accessibilityRole="button" style={s.cta} testID="landing-start"><Text style={s.ctaT}>{L.heroStart}</Text><Text style={s.ctaT}>→</Text></Pressable>
         <Pressable onPress={onStart} accessibilityRole="link" style={s.how}><Text style={s.howT}>{L.how}</Text></Pressable>
       </View>
+      <NewYearBadge />
     </View>);
   const feats = (
-    <View style={[s.feats, !wide && { flexDirection: "column" }]} role="list">{L.audiences.map(([t, d], i) => (
+    <View style={[s.feats, !wide && { flexDirection: "column" }]} role="list"><WinterDivider />{L.audiences.map(([t, d], i) => (
       <View key={t} style={[s.feat, wide && i > 0 && s.featSep, !wide && i > 0 && s.featSepH]} role="listitem">
         <View style={s.featIco} aria-hidden><Icon name={(["bank", "people", "banknote"] as IconName[])[i]} size={30} color={GREEN_TEXT} /></View>
         <View style={{ flex: 1 }}><Text style={s.featT}>{t}</Text><Text style={s.featD}>{d}</Text></View>
       </View>))}</View>);
   if (!wide) return (
-    <ScrollView style={s.root} contentContainerStyle={s.mobile} testID="landing">
-      {nav}{copy}<View style={{ alignItems: "center", marginTop: space.md }}>{Photo}</View>{feats}
+    <View style={s.root}><WinterBackdrop /><ScrollView style={{ flex: 1 }} contentContainerStyle={s.mobile} testID="landing">
+      <View style={{ gap: space.md, marginHorizontal: -space.lg, paddingHorizontal: space.lg, marginTop: -space.md, paddingTop: space.md }}><WinterHero compact />{nav}{copy}</View><View style={{ alignItems: "center", marginTop: space.md }}>{Photo}</View>{feats}
       <Text style={s.foot}>{L.footer}</Text>
-    </ScrollView>);
+    </ScrollView></View>);
   return (
     <View style={s.root} testID="landing">
+      <WinterBackdrop />
       <View style={[s.inner, { maxWidth: maxW }]}>
         {nav}
         <View style={s.hero}>
+          <WinterHero />
           {Photo && <View style={{ position: "absolute", right: 0, top: 0, bottom: 0, justifyContent: "center" }} aria-hidden>{Photo}</View>}
           <View style={{ flex: 1, justifyContent: "center" }}>{copy}</View>
         </View>
