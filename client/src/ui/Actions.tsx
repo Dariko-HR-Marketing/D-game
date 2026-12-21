@@ -103,8 +103,9 @@ export function Actions({ room, userId, onAct }: { room: RoomView; userId: strin
 
       {mineTurn && (
         <Box title={uz.coop.bank} icon="bank">
-          <Gauge used={Math.max(0, RULES.bankLimit - bankRoom(p))} total={RULES.bankLimit} label={uz.coop.bankLimitUsed} />
+          <Gauge used={Math.min(RULES.bankLimit, Math.max(0, p.bankDebt ?? 0))} total={RULES.bankLimit} label={uz.coop.bankLimitUsed} />{/* ishlatilgan = haqiqiy bank qarzi (oldin «limit − hozir olish mumkin» ko'rsatilib, garov yo'q paytda ham 10 000/10 000 chiqardi) */}
           <Text style={s.note}>{uz.coop.bankRoom}: {money(bankRoom(p))}</Text>
+          {bankRoom(p) === 0 && <Text style={s.note} testID="bank-why">{(p.bankDebt ?? 0) >= RULES.bankLimit ? uz.coop.bankWhyLimit : pledgeableAssets(p).length === 0 ? uz.coop.bankWhyCollateral : uz.coop.bankWhyIncome}</Text>}
           <Text style={s.note}>{buyCardOpen ? uz.coop.bankRules : uz.coop.bankPurpose}</Text>
           <Num label={uz.coop.bankHint} value={bank} onChange={setBank} />
           {p.halalFin && Number(bank) >= RULES.bankMin && <Text style={s.note}>{uz.coop.bankFee.replace("{v}", money(oneTimeFee(Number(bank), RULES.bankFeePct, p.children))).replace("{p}", String(RULES.childFeeDiscountPct))}</Text>}
